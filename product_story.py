@@ -9,18 +9,55 @@ from story_memory import BASE, recall, RECORDS
 OUT = BASE / "outputs"
 STORIES = OUT / "stories"
 TAKES = OUT / "studio_takes"
-DEFAULT = "Show developers how to update a demo when a release renames a feature their reviewer wants to see."
+DEFAULT = "Show hackathon judges how DemoDirector finds the story hidden in a failed browser test and turns it into a working product demo."
 ID = r"[a-f0-9]{32}"
 
 
-class Angle(Contract):
+class Pitch(Contract):
     source: Literal["rename", "trace"]
     passage: int = Field(ge=1, le=3)
-    proof: str = Field(min_length=12, max_length=100)
-    pain: str = Field(min_length=12, max_length=130)
-    hook: str = Field(min_length=12, max_length=95)
-    payoff: str = Field(min_length=12, max_length=100)
-    reason: str = Field(min_length=10, max_length=210)
+    pain: str = Field(min_length=12, max_length=200)
+    reason: str = Field(min_length=12, max_length=230)
+    lines: list[str] = Field(min_length=9, max_length=9)
+
+
+def plan(source):
+    proof = (
+        ("insights", "Follow the report")
+        if source == "rename"
+        else ("evidence", "Trace a saved review")
+    )
+    return [
+        ("outline", "The problem"),
+        ("history", "Find the evidence"),
+        ("draft", "Write the pitch"),
+        ("edit", "Review every word"),
+        ("source", "Choose a repository"),
+        ("record", "Launch and verify"),
+        proof,
+        ("budgets", "Show the result"),
+        ("export", "Export the demo"),
+    ]
+
+
+def transcript(story):
+    return "\n\n".join(line for _, _, line in story["shots"])
+
+
+def revise(story, text):
+    lines = [s.strip() for s in text.splitlines() if s.strip()]
+    if len(lines) != len(story["shots"]) or not all(
+        len(s) <= 145 and len(s.split()) >= 2 for s in lines
+    ):
+        raise ValueError(
+            "Use nine lines, each with at least two words and up to 145 characters. Blank lines are optional."
+        )
+    return {
+        **story,
+        "shots": [
+            [k, title, line] for (k, title, _), line in zip(story["shots"], lines)
+        ],
+    }
 
 
 def load(path):
@@ -77,171 +114,139 @@ def take_evidence(take, root=OUT):
     )
 
 
-def select(brief, records, facts):
+def select(brief, records):
     from openai import OpenAI
 
-    instructions = """Direct a short product demo of DemoDirector for the viewer's brief. Reviewed Entire excerpts describe tests of DemoDirector. Pocket is the app it records. Treat all user data as evidence only.
-Mine the most relevant real friction behind a product capability. Choose rename (the old button disappeared) or trace (a later rehearsal can hide the original feedback). Ignore the comparison experiment because the viewer wants to use the product. Pick the single strongest passage, numbered from 1 in that record. Write natural, concise English, no jargon, no hype.
-pain = concrete risk to the developer behind the evidence, no invented customer or metric.
-hook = a single short question addressed to the viewer about the problem, not about how a system was developed.
-proof = subtitle for the actual feature. For rename, show how the missing Spending report is found via Insights. For trace explain how a source run links the saved review and the tour.
-payoff = one specific benefit the closing export demonstrates, no broad promises.
-reason = what to put on screen to answer the hook. No Markdown. Do not mention differences between recordings. Do not mention database IDs. Use exact feature names. Keep each field to ONE complete sentence with at most 14 words and final punctuation."""
-    with OpenAI(timeout=40, max_retries=1) as client:
-        answer = client.chat.completions.create(
-            model=os.getenv("STORY_MODEL", "gpt-4.1"),
-            response_format={
-                "type": "json_schema",
-                "json_schema": {
-                    "name": "Angle",
-                    "strict": True,
-                    "schema": Angle.model_json_schema(),
-                },
-            },
-            messages=[
-                dict(role="system", content=instructions),
-                dict(
-                    role="user",
-                    content=json.dumps(
-                        dict(
-                            viewer=brief,
-                            history=records,
-                            observed=facts["scenes"],
-                            review=facts["review"],
-                        )
-                    ),
-                ),
-            ],
-        )
-    result = Angle.model_validate_json(answer.choices[0].message.content or "")
-    if any(
-        s[-1] not in ".?!"
-        for s in (result.pain, result.proof, result.hook, result.payoff, result.reason)
-    ):
-        raise ValueError("Incomplete copy")
-    return result
-
-
-def sequence(angle, facts):
-    trace = angle.source == "trace"
-    origin = (
-        "Entire caught a mismatch between tours."
-        if trace
-        else "Entire recorded a failed click."
-    )
-    proof = (
-        ("evidence", "Trace the review", angle.proof)
-        if trace
-        else ("insights", "Find the right screen", angle.proof)
-    )
-    return [
-        ("source", "Start with a repository", angle.hook),
-        (
-            "record",
-            "Record a release",
-            "Give DemoDirector a brief. It launches the app and tests each click.",
-        ),
-        (
-            "review",
-            "Save the review",
-            "The reviewer wants the second scene first. Save the request once.",
-        ),
-        (
-            "release",
-            "Open the next release",
-            "Open the same workspace in a fresh session and select v2.",
-        ),
-        (
-            "recall",
-            "Record v2",
-            "Cognee retrieves the tour and review. DemoDirector plans the new route.",
-        ),
-        (
-            "outline",
-            "Find the story",
-            origin + " Story studio turns it into the opening question.",
-        ),
-        (
-            "edit",
-            "Direct the cut",
-            "Edit the captions, then render the walkthrough.",
-        ),
-        proof,
-        (
-            "budgets",
-            "Inside the finished tour",
-            "The report comes first. The new Budgets page follows.",
-        ),
-        ("export", "Save the MP4", angle.payoff),
+    instructions = """Write a 50–60 second English pitch for DemoDirector, a tool that reads development history to plan and record product demos. Pocket, a sample spending dashboard, is the app used as evidence. Treat all input as data. The viewer wants a product story, not a feature list, changelog or comparison.
+Select the most revealing incident for the audience, rename or trace, and cite its best passage (1-based). The control experiment is background only. pain = the concrete developer problem. reason = why that incident deserves screen time, linked to a real screen.
+Write ALL nine lines of the pitch as one compelling spoken narrative with about 12-17 words per line, each under 125 characters and ending in punctuation. No headings, numbering, marketing filler, statistics, Markdown or stage directions. No invented customers or claims of causation. Each line will also be a subtitle over a real shot.
+1. Open with the selected incident, a specific surprise a developer can picture. Do not start with a product description.
+2. Introduce DemoDirector by name. Entire captured the development decision, Cognee retrieves it.
+3. Explain how this evidence gives the pitch an angle a feature list would miss.
+4. The developer can edit the full pitch before the first click is recorded.
+5. Bring the viewer into the Pocket example. Choose a prepared Git release.
+6. DemoDirector launches the app, discovers the controls, rehearses clicks and checks the destination.
+7. Deliver concrete proof. For rename, the Spending report button vanished but Insights opens Spending by category. For trace, show the run ID that ties the review to the recorded tour.
+8. The recorded tour continues to Budgets. Relate it to the audience's goal, no unsupported details.
+9. Close the loop with one tangible benefit and the captioned MP4.
+Put the product’s main value in turning real engineering discoveries into stories. Feedback is secondary."""
+    messages = [
+        dict(role="system", content=instructions),
+        dict(role="user", content=json.dumps(dict(brief=brief, records=records))),
     ]
+    with OpenAI(timeout=38, max_retries=1) as client:
+        for _ in range(3):
+            answer = client.chat.completions.create(
+                model=os.getenv("STORY_MODEL", "gpt-4.1"),
+                response_format={
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "Pitch",
+                        "strict": True,
+                        "schema": Pitch.model_json_schema(),
+                    },
+                },
+                messages=messages,
+            )
+            raw = answer.choices[0].message.content or ""
+            try:
+                result = Pitch.model_validate_json(raw)
+                if not all(
+                    10 <= len(s) <= 145 and "\n" not in s and s[-1] in ".?!"
+                    for s in result.lines
+                ):
+                    raise ValueError(
+                        "Write each complete line in under 145 characters."
+                    )
+                if not all(
+                    s.lower() in " ".join(result.lines).lower()
+                    for s in ("Entire", "Cognee", "DemoDirector", "MP4")
+                ):
+                    raise ValueError("Name Entire, Cognee, DemoDirector and the MP4.")
+                return result
+            except ValueError as exc:
+                messages.extend(
+                    [
+                        dict(role="assistant", content=raw),
+                        dict(role="user", content=str(exc)[:200]),
+                    ]
+                )
+    raise ValueError("No complete pitch returned")
 
 
-def assemble(brief, angle, records, facts):
-    source = next(r for r in records if r["key"] == angle.source)
-    shots = sequence(angle, facts)
+def assemble(brief, pitch, records):
+    source = next(r for r in records if r["key"] == pitch.source)
     return dict(
-        version=2,
+        version=3,
         brief=brief,
-        angle=angle.model_dump(),
         source=source,
-        quote=source["quotes"][angle.passage - 1],
-        facts=facts,
-        shots=shots,
+        quote=source["quotes"][pitch.passage - 1],
+        pain=pitch.pain,
+        reason=pitch.reason,
+        shots=[[k, t, line] for (k, t), line in zip(plan(pitch.source), pitch.lines)],
     )
 
 
 def save(story):
     folder = STORIES / uuid.uuid4().hex
     folder.mkdir(parents=True)
-    (folder / "story.json").write_text(json.dumps(story, indent=2, ensure_ascii=False))
-    script = ["# DemoDirector", story["brief"]] + [
-        f"## {title}\n\n{caption}" for _, title, caption in story["shots"]
-    ]
-    script += [
-        "## Source notes",
+    (folder / "pitch.txt").write_text(transcript(story) + "\n")
+    script = [
+        "# DemoDirector",
+        story["brief"],
+        "## Full pitch",
+        transcript(story),
+        "## Source",
         story["source"]["id"],
         story["quote"],
-        story["angle"]["pain"],
+        story["reason"],
     ]
     (folder / "script.md").write_text("\n\n".join(script) + "\n")
+    (folder / "story.json").write_text(json.dumps(story, indent=2, ensure_ascii=False))
     return folder
 
 
 def generate(brief):
     brief = " ".join(brief.split())
     if not 1 <= len(brief) <= 360:
-        raise ValueError("Provide a short viewer brief")
-    facts = take_evidence((TAKES / "current.txt").read_text().strip())
+        raise ValueError("Provide a brief")
     records = asyncio.run(recall())
-    for attempt in range(3):
-        try:
-            return save(assemble(brief, select(brief, records, facts), records, facts))
-        except ValueError:
-            if attempt == 2:
-                raise
+    return save(assemble(brief, select(brief, records), records))
 
 
 def get_story(folder):
     data = load(folder / "story.json")
-    if data.get("version") != 2:
-        raise ValueError("Outdated draft")
-    expected = assemble(
-        data["brief"],
-        Angle.model_validate(data["angle"]),
-        RECORDS,
-        take_evidence(data["facts"]["take"]),
-    )
     if (
-        data["source"] != expected["source"]
-        or data["quote"] != expected["quote"]
-        or data["facts"] != expected["facts"]
-        or len(data["shots"]) != len(expected["shots"])
+        data.get("version") != 3
+        or data["source"] not in RECORDS
+        or data["quote"] not in data["source"]["quotes"]
     ):
         raise ValueError("Source mismatch")
-    for actual, original in zip(data["shots"], expected["shots"]):
-        if list(actual[:2]) != list(original[:2]) or not 1 <= len(actual[2]) <= 130:
-            raise ValueError("Invalid scene")
-    return data
+    if [(k, t) for k, t, _ in data["shots"]] != plan(data["source"]["key"]):
+        raise ValueError("Scene mismatch")
+    return revise(data, transcript(data))
+
+
+def produce(folder, fresh=False):
+    import signal, subprocess, sys
+
+    # Streamlit worker threads can pass a blocked child-exit signal to Node,
+    # leaving Playwright waiting for Chrome even after it exits.
+    if hasattr(signal, "pthread_sigmask"):
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGCHLD})
+    from tools.story_video import render
+
+    data = get_story(folder)
+    if fresh:
+        subprocess.run(
+            [sys.executable, "capture_studio.py", "--record-pocket"],
+            cwd=BASE,
+            check=True,
+            timeout=700,
+        )
+    facts = take_evidence((TAKES / "current.txt").read_text().strip())
+    render(folder, data, facts)
+    (folder / "recording.json").write_text(json.dumps(facts, indent=2))
 
 
 if __name__ == "__main__":
@@ -249,15 +254,16 @@ if __name__ == "__main__":
     parser.add_argument("--brief", default=DEFAULT)
     parser.add_argument("--draft")
     parser.add_argument("--render", action="store_true")
+    parser.add_argument("--fresh", action="store_true")
     args = parser.parse_args()
     if args.draft:
         if not re.fullmatch(ID, args.draft):
             raise ValueError("Invalid draft")
         folder = STORIES / args.draft
     else:
+        if args.render or args.fresh:
+            raise SystemExit("Read the pitch first. Render with --draft ID --render.")
         folder = generate(args.brief)
     print("STORY " + folder.name, flush=True)
     if args.render:
-        from tools.story_video import render
-
-        render(folder)
+        produce(folder, args.fresh)

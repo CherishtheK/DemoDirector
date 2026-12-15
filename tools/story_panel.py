@@ -1,19 +1,28 @@
-"""A free brief, an actual development incident and editable on-screen copy."""
+"""A full, editable pitch is the handoff between memory and recording."""
 
-import json, re, subprocess, sys
+import subprocess, sys, re
 from html import escape
 import streamlit as st
-from product_story import BASE, STORIES, DEFAULT, ID, save, load
-from story_memory import RECORDS
+from product_story import (
+    BASE,
+    STORIES,
+    TAKES,
+    DEFAULT,
+    ID,
+    save,
+    load,
+    transcript,
+    revise,
+)
 
 
 def latest():
-    for path in sorted(
+    for p in sorted(
         STORIES.glob("*/story.json"), key=lambda p: p.stat().st_mtime, reverse=True
     ):
         try:
-            if load(path).get("version") == 2:
-                return path.parent
+            if load(p).get("version") == 3:
+                return p.parent
         except (OSError, ValueError):
             continue
 
@@ -22,10 +31,10 @@ def run(*args):
     proc = subprocess.run(
         [sys.executable, "product_story.py", *args],
         cwd=BASE,
-        check=True,
         text=True,
+        check=True,
         capture_output=True,
-        timeout=240,
+        timeout=1020 if "--fresh" in args else 240,
     )
     return STORIES / next(
         line[6:]
@@ -34,123 +43,112 @@ def run(*args):
     )
 
 
-def evidence_card(story):
-    a = story["angle"]
+def evidence(story):
     src = story["source"]
+    st.markdown("#### 01　The discovery")
     st.html(
-        f"""<section style="background:#103c35;color:#f8fffa;padding:24px 28px;border-radius:16px;font-family:Arial">
-    <div style="font-size:12px;letter-spacing:2px;color:#b7ed98;font-weight:700">ENTIRE &nbsp; / &nbsp; WHAT HAPPENED</div>
-    <div style="margin:14px 0 20px;font-size:21px;line-height:1.35">“{escape(story["quote"])}”</div>
-    <div style="border-top:1px solid #47746a;padding-top:17px;font-size:12px;letter-spacing:2px;color:#b7ed98;font-weight:700">THE DEVELOPER’S PROBLEM</div>
-    <div style="font-size:18px;line-height:1.4;margin-top:9px">{escape(a["pain"])}</div></section>"""
+        f"""<section style="background:#143c35;color:#fff;border-radius:16px;padding:22px 24px;font-family:Arial">
+    <div style="color:#bdf495;font-weight:700;font-size:12px;letter-spacing:1.7px">ENTIRE &nbsp; / &nbsp; COMMIT {escape(src['commit'])}</div>
+    <div style="font-size:21px;line-height:1.36;margin:15px 0">“{escape(story['quote'])}”</div>
+    <div style="font-size:13px;color:#d0e4da">Retrieved from Cognee · demo_story_evidence</div></section>"""
     )
-    st.caption(f'Entire · {src["id"]}  /  Commit {src["commit"]}')
-
-
-def scene_card(story):
-    with st.container(border=True):
-        st.caption("ON SCREEN    /    OPENING LINE")
-        st.subheader(story["shots"][0][2])
-        st.caption("SCENE 08    /    " + story["shots"][7][1].upper())
-        st.write(story["shots"][7][2])
-        st.caption("CLOSING LINE")
-        st.write(story["shots"][-1][2])
-
-
-def storyboard(story):
-    st.subheader("From a development setback to a scene")
-    left, right = st.columns(2)
-    with left:
-        evidence_card(story)
-    with right:
-        scene_card(story)
-
-
-def show(folder=None):
-    folder = folder or latest()
-    current = load(folder / "story.json") if folder else None
-    st.subheader("What should your audience take away?")
-    left, right = st.columns([0.76, 0.24], vertical_alignment="bottom")
-    with left:
-        brief = st.text_input(
-            "Viewer brief",
-            value=current["brief"] if current else DEFAULT,
-            max_chars=360,
+    st.markdown("**What’s at stake**")
+    st.write(story["pain"])
+    st.markdown("**What to show**")
+    st.write(story["reason"])
+    with st.expander("Open the Entire evidence"):
+        st.code("entire checkpoint explain " + src["id"], language="bash")
+        for q in src["quotes"]:
+            st.text(q)
+        st.link_button(
+            "View linked commit",
+            "https://github.com/CherishtheK/DemoDirector/commit/" + src["commit"],
         )
-    with right:
-        find = st.button(
-            "Find a story",
-            type="primary",
-            use_container_width=True,
-            disabled=not brief.strip(),
-        )
-    st.caption(
-        "DemoDirector product demo   ·   3 reviewed Entire checkpoints in Cognee   ·   Recorded in Chrome   ·   English subtitles"
+
+
+def show(folder=None, preview=False):
+    state = st.session_state
+    if folder is None:
+        folder = state.get("active_pitch") or latest()
+    story = load(folder / "story.json") if folder else None
+    one, two = st.columns([0.79, 0.21], vertical_alignment="bottom")
+    brief = one.text_input(
+        "Who is watching, and what should they remember?",
+        value=story["brief"] if story else DEFAULT,
+        max_chars=360,
+        key="viewer",
     )
-    if find:
+    if two.button(
+        "Draft full pitch",
+        type="primary",
+        disabled=not brief.strip() or preview,
+        use_container_width=True,
+    ):
         try:
             with st.spinner(
-                "Reading Cognee and looking for friction behind a feature…"
+                "Searching Cognee for Entire decisions and writing the full pitch…"
             ):
-                folder = run("--brief", brief)
-                current = load(folder / "story.json")
+                state.active_pitch = run("--brief", brief)
+            st.rerun()
         except (StopIteration, OSError, subprocess.SubprocessError):
             st.error(
-                "Could not create a draft. Check the studio captures, Cognee index and model access. See docs/STORY.md."
+                "No pitch generated. Check the model configuration and run python story_memory.py check."
             )
-            return
-    if not current:
+    if not story:
         st.info(
-            "Enter a brief and click Find a story. A draft uses the prepared DemoDirector recording and a reviewed checkpoint."
+            "Start with a viewer brief. Draft full pitch searches the reviewed Entire excerpts in Cognee. No recording runs until you approve your script."
         )
         return
-    if brief != current["brief"]:
-        st.info("Showing the last draft. Click Find a story to apply your new brief.")
-    storyboard(current)
-    with st.expander("Inspect the source and the director’s choice"):
-        st.write(current["angle"]["reason"])
-        st.code("entire checkpoint explain " + current["source"]["id"])
-        for r in RECORDS:
-            st.markdown(f"**{r['commit']} · {r['title']}**")
-            st.caption(
-                "Selected" if r["id"] == current["source"]["id"] else "Background"
-            )
-            st.text(r["quotes"][0])
-    st.subheader("Edit the captions")
-    with st.form("edit_" + folder.name):
-        edited = []
-        for n, (key, label, caption) in enumerate(current["shots"], 1):
-            if n in (1, 8, 10):
-                edited.append(
-                    st.text_input(f"{n:02}   {label}", value=caption, max_chars=130)
-                )
-        with st.expander("Other scenes"):
-            other = [
-                st.text_input(f"{n:02}   {label}", value=caption, max_chars=130)
-                for n, (_, label, caption) in enumerate(current["shots"], 1)
-                if n not in (1, 8, 10)
-            ]
-        export = st.form_submit_button("Render product demo", type="primary")
-    if export:
-        if not all(t.strip() for t in edited + other):
-            st.error("Every scene needs a caption.")
-            return
-        for n, caption in zip([0, 7, 9, 1, 2, 3, 4, 5, 6], edited + other):
-            current["shots"][n][2] = " ".join(caption.split())
-        dest = save(current)
-        try:
-            with st.spinner(
-                "Editing the real studio footage and burning in the captions…"
-            ):
-                run("--draft", dest.name, "--render")
-        except (StopIteration, OSError, subprocess.SubprocessError):
-            st.error(
-                "Draft saved. Check that Chrome, FFmpeg and the original takes are available, then retry."
-            )
-            return
+    stale = brief.strip() != story["brief"]
+    if stale:
+        st.warning(
+            "This pitch belongs to the previous brief. Draft the new pitch before recording."
+        )
+    left, right = st.columns([0.37, 0.63], gap="large")
+    with left:
+        evidence(story)
+    with right:
+        st.markdown("#### 02　Full pitch transcript")
+        text = st.text_area(
+            "Full pitch transcript",
+            value=transcript(story),
+            height=525,
+            label_visibility="collapsed",
+            key="pitch_" + folder.name,
+            help="One spoken beat per line. Blank lines are optional. Each line becomes a subtitle.",
+        )
+        words = len(text.split())
+        st.caption(
+            f"{words} words   ·   About {round(words/2.45)} seconds spoken   ·   9 scenes   ·   Every line becomes a subtitle"
+        )
+        a, b = st.columns(2)
+        a.download_button(
+            "Download pitch",
+            text + "\n",
+            "DemoDirector-pitch.txt",
+            "text/plain",
+            use_container_width=True,
+        )
+        save_click = b.button(
+            "Save revised pitch", disabled=preview, use_container_width=True
+        )
+    try:
+        edited = revise(story, text)
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    if save_click:
+        state.active_pitch = save(edited)
         st.rerun()
-    if (folder / "story.mp4").is_file():
-        st.subheader("Your product demo")
+    with st.expander("Preview the shot list"):
+        for i, (_, title, line) in enumerate(edited["shots"], 1):
+            st.markdown(f"**{i:02}　{title}**")
+            st.text(line)
+    st.divider()
+    st.subheader("03　Record the story")
+    if preview:
+        return
+    if (folder / "story.mp4").is_file() and edited == story and not stale:
         st.video(str(folder / "story.mp4"))
         for col, (label, name, mime) in zip(
             st.columns(3),
@@ -167,3 +165,29 @@ def show(folder=None):
                 mime,
                 use_container_width=True,
             )
+    fresh = st.checkbox(
+        "Capture new Pocket footage in Chrome",
+        value=not (TAKES / "current.txt").exists(),
+        help="Uses the local sample repository and model API. Creates an isolated workspace and verifies two releases.",
+    )
+    st.caption(
+        "New capture runs Pocket and makes paid model calls. Allow several minutes."
+        if fresh
+        else "Reuse verified Pocket footage and capture the reviewed pitch in Chrome. The film uses English subtitles without narration."
+    )
+    if st.button(
+        "Approve pitch and record" if fresh else "Approve pitch and render",
+        type="primary",
+        disabled=stale,
+    ):
+        dest = save(edited)
+        try:
+            with st.spinner("Recording the approved story and exporting your MP4…"):
+                run("--draft", dest.name, "--render", *(["--fresh"] if fresh else []))
+        except (StopIteration, OSError, subprocess.SubprocessError):
+            st.error(
+                "Pitch saved. Recording did not complete. Check Chrome, FFmpeg and the verified Pocket footage."
+            )
+            return
+        state.active_pitch = dest
+        st.rerun()

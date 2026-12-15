@@ -50,6 +50,7 @@ def test_repository_ui():
         str(Path(__file__).resolve().parents[1] / "repo_studio.py"), default_timeout=25
     ).run()
     assert not page.exception
+    page.radio[0].set_value("Record a release").run()
     assert next(b for b in page.button if b.label == "Record v1").disabled
     next(b for b in page.button if b.label == "New demo workspace").click().run()
     assert page.text_input[1].value.startswith("demo_")

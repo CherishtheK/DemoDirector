@@ -14,7 +14,9 @@ from control_pair import matched_pair
 from tools.memory_panel import memory_panel
 from tools.story_panel import show as show_story
 
-st.set_page_config(page_title="DemoDirector · Releases", page_icon="🎬", layout="wide")
+st.set_page_config(
+    page_title="DemoDirector · Story studio", page_icon="🎬", layout="wide"
+)
 st.markdown(
     """<style>
 .block-container{max-width:1340px;padding-top:2.5rem}
@@ -23,8 +25,8 @@ radial-gradient(circle at 89% 160%,#255346 36%,transparent 36.2%),#153a34;color:
 .hero h1{color:white;letter-spacing:-1.6px;padding:6px 0}
 .hero b{font-size:12px;letter-spacing:2.4px;color:#c8f593}
 [data-testid=stMetricValue]{font-size:1.45rem}
-</style><div class="hero"><b>DEMODIRECTOR　/　RELEASE STUDIO</b>
-<h1>From code to demo</h1>Record your app, remember feedback and turn development decisions into a product demo.</div>""",
+</style><div class="hero"><b>DEMODIRECTOR　/　STORY STUDIO</b>
+<h1>Find the story in your code.</h1>Turn a real development decision into a pitch. Review every line, then record the product in action.</div>""",
     unsafe_allow_html=True,
 )
 
@@ -133,13 +135,13 @@ if "shot" in st.query_params:
 
     key = st.query_params["shot"]
     if re.fullmatch(ID, key):
-        show_story(STORIES / key)
+        show_story(STORIES / key, preview=True)
     st.stop()
 
 if (
     st.radio(
         "Studio",
-        ["Record a release", "Story studio"],
+        ["Story studio", "Record a release"],
         horizontal=True,
         label_visibility="collapsed",
     )
