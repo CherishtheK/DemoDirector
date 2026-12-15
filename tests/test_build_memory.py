@@ -1,49 +1,52 @@
-import asyncio
+"""A source mismatch must never be used to construct a product demo."""
+
 import json
-import sys
-from types import SimpleNamespace
 import pytest
-from pocket_decision import CHECKPOINT, DATASET, QUESTIONS, extract, query, BASE
-from tools.build_panel import changes
+from product_story import take_evidence
 
 
-def test_scene_moves_renames_and_omissions():
-    old = [dict(heading="One", button="A"), dict(heading="Two", button="B")]
-    info = {"sources": {"tour": {"text": json.dumps({"views": old})}}}
+def test_validate_actual_recordings(tmp_path):
+    runs = {"v1": "a" * 32, "v2": "b" * 32}
+    take = "c" * 32
+    p = tmp_path / "studio_takes" / take
+    p.mkdir(parents=True)
+    (p / "runs.json").write_text(json.dumps(runs))
+    for tag, name in runs.items():
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "demo_final.mp4").write_bytes(b"sample")
 
-    def scene(h, b):
-        return dict(assertions=[dict(name=h)], actions=[dict(target=dict(name=b))])
+        def put(key, obj):
+            (folder / (key + ".json")).write_text(json.dumps(obj))
 
-    board = dict(scenes=[scene("Two", "C"), scene("Three", "D")])
-    assert changes(info, board) == [
-        ("01  A", "Omitted", "One", "Out of cut"),
-        ("02  B", "Moved + renamed", "Two", "01  C"),
-        ("Outside prior tour", "Added", "Three", "02  D"),
-    ]
-    assert changes(info, dict(scenes=[scene("One", "A")]))[0][1] == "Kept"
-
-
-@pytest.mark.parametrize("question", QUESTIONS)
-def test_answers_require_checkpoint_and_dataset(monkeypatch, question):
-    text = (BASE / "data/pocket_decision.txt").read_text()
-    rows = [
-        dict(dataset_name="other", search_result=[dict(text=text)]),
-        dict(
-            dataset_name=DATASET,
-            search_result=[dict(text=text.replace(CHECKPOINT, "wrong"))],
-        ),
-    ]
-
-    async def search(q, **opts):
-        assert q == question and opts["datasets"] == [DATASET]
-        return rows
-
-    monkeypatch.setitem(
-        sys.modules,
-        "cognee",
-        SimpleNamespace(search=search, SearchType=SimpleNamespace(CHUNKS_LEXICAL=1)),
-    )
-    with pytest.raises(LookupError):
-        asyncio.run(query(question))
-    rows[1]["search_result"].append(dict(text=text))
-    assert asyncio.run(query(question))["quotes"] == extract(text, question)
+        put("execution_log", [dict(stage="complete")])
+        put("verification_report", [dict(passed=True)] * 4)
+        scenes = (
+            [("Transactions", "Recent"), ("Spending report", "Category")]
+            if tag == "v1"
+            else [("Insights", "Category"), ("Budgets", "Monthly")]
+        )
+        put(
+            "storyboard",
+            dict(
+                scenes=[
+                    dict(actions=[dict(target=dict(name=b))], assertions=[dict(name=h)])
+                    for b, h in scenes
+                ]
+            ),
+        )
+        if tag == "v1":
+            put("discovery", dict(tag=tag, workspace="case", brief="Tour"))
+            old = [dict(button=b, heading=h) for b, h in scenes]
+        else:
+            source = dict(
+                tour=dict(run=runs["v1"], text=json.dumps(dict(views=old))),
+                review=dict(run=runs["v1"], text="Lead with the second feature."),
+            )
+            info = dict(tag=tag, workspace="case", brief="Tour", sources=source)
+            put("discovery", info)
+    assert take_evidence(take, tmp_path)["runs"] == runs
+    info["sources"]["review"]["run"] = runs["v2"]
+    put("discovery", info)
+    with pytest.raises(ValueError):
+        take_evidence(take, tmp_path)

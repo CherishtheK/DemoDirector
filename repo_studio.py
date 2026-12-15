@@ -13,7 +13,6 @@ from pocket import BRIEF, REVIEW, OUT
 from control_pair import matched_pair
 from tools.memory_panel import memory_panel
 from tools.story_panel import show as show_story
-from tools.build_panel import build_panel, cut_panel
 
 st.set_page_config(page_title="DemoDirector · Releases", page_icon="🎬", layout="wide")
 st.markdown(
@@ -24,8 +23,8 @@ radial-gradient(circle at 89% 160%,#255346 36%,transparent 36.2%),#153a34;color:
 .hero h1{color:white;letter-spacing:-1.6px;padding:6px 0}
 .hero b{font-size:12px;letter-spacing:2.4px;color:#c8f593}
 [data-testid=stMetricValue]{font-size:1.45rem}
-</style><div class="hero"><b>DEMODIRECTOR　/　LOCAL REPOSITORY</b>
-<h1>From code to demo</h1>Record a product tour and carry the review into the next release.</div>""",
+</style><div class="hero"><b>DEMODIRECTOR　/　RELEASE STUDIO</b>
+<h1>From code to demo</h1>Record your app, remember feedback and turn development decisions into a product demo.</div>""",
     unsafe_allow_html=True,
 )
 
@@ -129,14 +128,22 @@ def render_take(folder: Path):
         )
 
 
+if "shot" in st.query_params:
+    from product_story import STORIES, ID
+
+    key = st.query_params["shot"]
+    if re.fullmatch(ID, key):
+        show_story(STORIES / key)
+    st.stop()
+
 if (
     st.radio(
         "Studio",
-        ["Record a release", "DemoDirector story"],
+        ["Record a release", "Story studio"],
         horizontal=True,
         label_visibility="collapsed",
     )
-    == "DemoDirector story"
+    == "Story studio"
 ):
     show_story()
     st.stop()
@@ -232,61 +239,47 @@ with right:
         for col, release in zip(columns, sorted(runs)):
             with col:
                 render_take(runs[release])
-    if "v2" in runs:
-        info = read(runs["v2"], "discovery")
-        st.subheader("Why this cut changed")
-        sources = info["sources"]
-        if "tour" in sources:
-            cut_panel(info, read(runs["v2"], "storyboard"))
-            if "v1" in runs and sources["tour"]["run"] != runs["v1"].name:
-                st.warning(
-                    "The latest v1 recording has changed since this v2 run. Record v2 again to compare."
-                )
-        else:
-            st.info("This run had no prior tour to compare.")
-    elif runs:
+    if runs and "v2" not in runs:
         st.caption(
             "Use v2 after saving a review. The new process retrieves the tour and feedback from Cognee."
         )
 
     if workspace in ("juniper", "control"):
-        st.divider()
-        st.subheader("v2 with and without memory")
-        pair = matched_pair(OUT)
-        if pair is None:
-            st.info(
-                "No valid completed v2 pair exists in the juniper and control sample workspaces."
-            )
-        else:
-            remembered, control = pair
-            memory_info = read(remembered, "discovery")
-            st.caption(
-                f"Pocket v2 · `{memory_info['sha'][:10]}` · " f"{memory_info['brief']}"
-            )
-            for column, label, folder in zip(
-                st.columns(2),
-                ("Tour and review memories · juniper", "Zero sources · control"),
-                pair,
-            ):
-                with column:
-                    board = read(folder, "storyboard")
-                    info = read(folder, "discovery")
-                    st.markdown(f"**{label}** · run `{folder.name}`")
-                    st.caption(
-                        f"Recorded sources · {', '.join(info['sources']) or 'none'}"
-                    )
-                    st.video(str(folder / "demo_final.mp4"))
-                    st.markdown("Recorded actions")
-                    for scene in board["scenes"]:
-                        for action in scene["actions"]:
-                            target = action["target"]
-                            st.write(
-                                f"{scene['title']} · {action['kind']} "
-                                f"{target['by']} {target['name']}"
-                            )
-            st.caption(
-                "Both recordings use the same release and brief. "
-                "Model output may also vary between runs."
-            )
-
-    build_panel()
+        with st.expander("Recorded control experiment"):
+            pair = matched_pair(OUT)
+            if pair is None:
+                st.info(
+                    "No valid completed v2 pair exists in the juniper and control sample workspaces."
+                )
+            else:
+                remembered, control = pair
+                memory_info = read(remembered, "discovery")
+                st.caption(
+                    f"Pocket v2 · `{memory_info['sha'][:10]}` · "
+                    f"{memory_info['brief']}"
+                )
+                for column, label, folder in zip(
+                    st.columns(2),
+                    ("Tour and review memories · juniper", "Zero sources · control"),
+                    pair,
+                ):
+                    with column:
+                        board = read(folder, "storyboard")
+                        info = read(folder, "discovery")
+                        st.markdown(f"**{label}** · run `{folder.name}`")
+                        st.caption(
+                            f"Recorded sources · {', '.join(info['sources']) or 'none'}"
+                        )
+                        st.video(str(folder / "demo_final.mp4"))
+                        st.markdown("Recorded actions")
+                        for scene in board["scenes"]:
+                            for action in scene["actions"]:
+                                target = action["target"]
+                                st.write(
+                                    f"{scene['title']} · {action['kind']} "
+                                    f"{target['by']} {target['name']}"
+                                )
+                st.caption(
+                    "Both recordings use the same release and brief. "
+                    "Model output may also vary between runs."
+                )

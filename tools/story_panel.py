@@ -1,128 +1,169 @@
-"""Studio for the self-demo. Keep build history out of the default viewing path."""
+"""A free brief, an actual development incident and editable on-screen copy."""
 
-import json
-import subprocess
-import sys
+import json, re, subprocess, sys
+from html import escape
 import streamlit as st
-from product_story import AUDIENCES, STORIES, ROLES, BASE
+from product_story import BASE, STORIES, DEFAULT, ID, save, load
 from story_memory import RECORDS
 
 
-def latest_story(audience):
+def latest():
     for path in sorted(
         STORIES.glob("*/story.json"), key=lambda p: p.stat().st_mtime, reverse=True
     ):
         try:
-            story = json.loads(path.read_text())
-            if (
-                story.get("version") == 1
-                and story["audience"] == audience
-                and (path.parent / "story.mp4").is_file()
-            ):
-                return path.parent, story
-        except (OSError, KeyError, ValueError):
+            if load(path).get("version") == 2:
+                return path.parent
+        except (OSError, ValueError):
             continue
-    return None, None
 
 
-def timeline(story):
-    used = {s["id"] for s in story["sources"]} if story else set()
-    st.subheader("Development journey")
-    st.caption(
-        "Three reviewed decisions in commit order. Expand a step for its Entire evidence."
+def run(*args):
+    proc = subprocess.run(
+        [sys.executable, "product_story.py", *args],
+        cwd=BASE,
+        check=True,
+        text=True,
+        capture_output=True,
+        timeout=240,
     )
-    columns = st.columns(len(RECORDS))
-    for i, (col, r) in enumerate(zip(columns, RECORDS), 1):
-        with col:
-            with st.container(border=True):
-                selected = r["id"] in used
-                badge = (
-                    "IN THIS CUT"
-                    if selected
-                    else ("BACKGROUND" if story else "AVAILABLE")
-                )
-                st.caption(f"0{i}   ────   {badge}")
-                st.markdown(f"**{r['title']}**")
-                st.write(r["benefit"])
-                with st.expander("Read checkpoint"):
-                    for quote in r["quotes"]:
-                        st.markdown("> " + quote)
-                    st.code("entire checkpoint explain " + r["id"], language="bash")
-                    st.link_button(
-                        "Open commit " + r["commit"],
-                        "https://github.com/CherishtheK/DemoDirector/commit/"
-                        + r["commit"],
-                    )
+    return STORIES / next(
+        line[6:]
+        for line in proc.stdout.splitlines()
+        if re.fullmatch("STORY " + ID, line)
+    )
 
 
-def show():
-    left, right = st.columns([0.31, 0.69], gap="large")
+def evidence_card(story):
+    a = story["angle"]
+    src = story["source"]
+    st.html(
+        f"""<section style="background:#103c35;color:#f8fffa;padding:24px 28px;border-radius:16px;font-family:Arial">
+    <div style="font-size:12px;letter-spacing:2px;color:#b7ed98;font-weight:700">ENTIRE &nbsp; / &nbsp; WHAT HAPPENED</div>
+    <div style="margin:14px 0 20px;font-size:21px;line-height:1.35">“{escape(story["quote"])}”</div>
+    <div style="border-top:1px solid #47746a;padding-top:17px;font-size:12px;letter-spacing:2px;color:#b7ed98;font-weight:700">THE DEVELOPER’S PROBLEM</div>
+    <div style="font-size:18px;line-height:1.4;margin-top:9px">{escape(a["pain"])}</div></section>"""
+    )
+    st.caption(f'Entire · {src["id"]}  /  Commit {src["commit"]}')
+
+
+def scene_card(story):
+    with st.container(border=True):
+        st.caption("ON SCREEN    /    OPENING LINE")
+        st.subheader(story["shots"][0][2])
+        st.caption("SCENE 08    /    " + story["shots"][7][1].upper())
+        st.write(story["shots"][7][2])
+        st.caption("CLOSING LINE")
+        st.write(story["shots"][-1][2])
+
+
+def storyboard(story):
+    st.subheader("From a development setback to a scene")
+    left, right = st.columns(2)
     with left:
-        st.subheader("Tell the product story")
-        st.caption("DemoDirector  /  Pocket case study")
-        audience = st.selectbox("Audience", list(AUDIENCES))
-        st.write(
-            {
-                "Hackathon judges": "Can a remembered request survive a renamed button?",
-                "Product teams": "Can the next release keep the last review?",
-                "Engineering leads": "Can we trace an older cut after a new rehearsal?",
-            }[audience]
-        )
-        st.caption(
-            "Uses saved Pocket recordings. Cognee retrieves reviewed Entire excerpts. OpenAI selects a story and writes titles and a closing line. Local speech and FFmpeg produce the video."
-        )
-        if st.button("Generate story video", type="primary", use_container_width=True):
-            with st.spinner("Retrieving decisions and composing the narrated MP4…"):
-                try:
-                    subprocess.run(
-                        [sys.executable, "product_story.py", audience, "--render"],
-                        cwd=BASE,
-                        check=True,
-                        timeout=320,
-                        capture_output=True,
-                    )
-                except (subprocess.SubprocessError, OSError):
-                    st.error(
-                        "No new video generated. Check matched Pocket recordings, story_memory.py load, model access and macOS speech. Previous exports remain available."
-                    )
-                else:
-                    st.success("New narrated story saved.")
-        folder, story = latest_story(audience)
-        if story:
-            st.caption("Saved export · " + folder.name[:8])
-            for label, name, mime in [
-                ("Download MP4", "story.mp4", "video/mp4"),
-                ("English script", "script.md", "text/markdown"),
-                ("Subtitles", "captions.srt", "text/plain"),
-            ]:
-                st.download_button(
-                    label,
-                    (folder / name).read_bytes(),
-                    "DemoDirector-" + audience.split()[0] + "-" + name,
-                    mime,
-                )
+        evidence_card(story)
     with right:
-        if story:
-            st.subheader(story["script"]["opening"]["title"])
-            st.video(str(folder / "story.mp4"))
+        scene_card(story)
+
+
+def show(folder=None):
+    folder = folder or latest()
+    current = load(folder / "story.json") if folder else None
+    st.subheader("What should your audience take away?")
+    left, right = st.columns([0.76, 0.24], vertical_alignment="bottom")
+    with left:
+        brief = st.text_input(
+            "Viewer brief",
+            value=current["brief"] if current else DEFAULT,
+            max_chars=360,
+        )
+    with right:
+        find = st.button(
+            "Find a story",
+            type="primary",
+            use_container_width=True,
+            disabled=not brief.strip(),
+        )
+    st.caption(
+        "DemoDirector product demo   ·   3 reviewed Entire checkpoints in Cognee   ·   Recorded in Chrome   ·   English subtitles"
+    )
+    if find:
+        try:
+            with st.spinner(
+                "Reading Cognee and looking for friction behind a feature…"
+            ):
+                folder = run("--brief", brief)
+                current = load(folder / "story.json")
+        except (StopIteration, OSError, subprocess.SubprocessError):
+            st.error(
+                "Could not create a draft. Check the studio captures, Cognee index and model access. See docs/STORY.md."
+            )
+            return
+    if not current:
+        st.info(
+            "Enter a brief and click Find a story. A draft uses the prepared DemoDirector recording and a reviewed checkpoint."
+        )
+        return
+    if brief != current["brief"]:
+        st.info("Showing the last draft. Click Find a story to apply your new brief.")
+    storyboard(current)
+    with st.expander("Inspect the source and the director’s choice"):
+        st.write(current["angle"]["reason"])
+        st.code("entire checkpoint explain " + current["source"]["id"])
+        for r in RECORDS:
+            st.markdown(f"**{r['commit']} · {r['title']}**")
             st.caption(
-                "Two saved v2 runs · same commit and brief · separate model calls. Without feedback the planner defaults to the first two views."
+                "Selected" if r["id"] == current["source"]["id"] else "Background"
             )
-            with st.expander("Why these moments?"):
-                st.write(story["script"]["rationale"])
-                st.caption("Recordings and source IDs")
-                st.json(story["facts"]["runs"])
-                for record in story["sources"]:
-                    st.write(record["title"])
-                    st.code(record["id"])
-            with st.expander("Read the six scenes"):
-                for k in ROLES:
-                    beat = story["script"][k]
-                    st.markdown("**" + beat["title"] + "**")
-                    st.text(beat["line"])
-        else:
-            st.subheader("Same release. Two different openings.")
-            st.info(
-                "Generate a story for this audience after preparing the matched runs and indexing the three decisions."
+            st.text(r["quotes"][0])
+    st.subheader("Edit the captions")
+    with st.form("edit_" + folder.name):
+        edited = []
+        for n, (key, label, caption) in enumerate(current["shots"], 1):
+            if n in (1, 8, 10):
+                edited.append(
+                    st.text_input(f"{n:02}   {label}", value=caption, max_chars=130)
+                )
+        with st.expander("Other scenes"):
+            other = [
+                st.text_input(f"{n:02}   {label}", value=caption, max_chars=130)
+                for n, (_, label, caption) in enumerate(current["shots"], 1)
+                if n not in (1, 8, 10)
+            ]
+        export = st.form_submit_button("Render product demo", type="primary")
+    if export:
+        if not all(t.strip() for t in edited + other):
+            st.error("Every scene needs a caption.")
+            return
+        for n, caption in zip([0, 7, 9, 1, 2, 3, 4, 5, 6], edited + other):
+            current["shots"][n][2] = " ".join(caption.split())
+        dest = save(current)
+        try:
+            with st.spinner(
+                "Editing the real studio footage and burning in the captions…"
+            ):
+                run("--draft", dest.name, "--render")
+        except (StopIteration, OSError, subprocess.SubprocessError):
+            st.error(
+                "Draft saved. Check that Chrome, FFmpeg and the original takes are available, then retry."
             )
-    timeline(story)
+            return
+        st.rerun()
+    if (folder / "story.mp4").is_file():
+        st.subheader("Your product demo")
+        st.video(str(folder / "story.mp4"))
+        for col, (label, name, mime) in zip(
+            st.columns(3),
+            [
+                ("Download MP4", "story.mp4", "video/mp4"),
+                ("Download SRT", "captions.srt", "text/plain"),
+                ("Script & source", "script.md", "text/markdown"),
+            ],
+        ):
+            col.download_button(
+                label,
+                (folder / name).read_bytes(),
+                "DemoDirector-" + name,
+                mime,
+                use_container_width=True,
+            )

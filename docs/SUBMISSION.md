@@ -28,8 +28,6 @@ The pre-event recording MVP was reused. Entire tracked a fresh English Codex ses
 entire checkpoint explain 01M9XKJ8WGPQYD8MSRMVB84BFF
 ```
 
-The studio answers three questions about that design decision. It retrieves reviewed excerpts from the checkpoint with Cognee search on `pocket_build_decisions` and shows the source ID. The scene comparison reconstructs the actual edit from the recorded tour, review and verified clicks. The live graph separately shows relationships stored by Cognee.
-
-The [self-demo](STORY.md) uses three reviewed Entire checkpoints stored in `demo_story_evidence`. An audience-specific story pairs two of the decisions with matched recordings. The case study shows why an old click would fail or how an earlier review stays linked to its video. The optional timeline exposes source excerpts, links and selection. FFmpeg and local speech produce a narrated MP4.
+[Story studio](STORY.md) uses three reviewed Entire checkpoints stored in `demo_story_evidence`. A free-form audience brief guides selection. The studio extracts a developer pain point, cites the original observation, and ties it to a specific scene and editable captions. The self-demo uses real Chrome interactions and Pocket exports. The live memory graph remains available separately.
 
 The prototype runs locally. Source repository [CherishtheK/DemoDirector](https://github.com/CherishtheK/DemoDirector). Demonstrated bonuses include feedback-driven memory, real browser actions and a live Cognee graph with source-level inspection. See [the demo transcript](DEMO_TRANSCRIPT.md) and [90-second pitch](PITCH.md).

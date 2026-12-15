@@ -1,10 +1,9 @@
-import json
 from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 from story_memory import DATASET, RECORDS, document, matching
-from product_story import ROLES, Script, ground, observed
-from tools.story_video import layout, stamp
+from product_story import Angle, assemble, take_evidence, DEFAULT
+from tools.story_video import stamp
 
 
 def test_only_exact_reviewed_quotes_are_used():
@@ -22,43 +21,41 @@ def test_only_exact_reviewed_quotes_are_used():
     assert matching([]) == []
 
 
-@pytest.mark.parametrize("feature", ["rename", "trace"])
-def test_story_binds_observations_to_different_evidence(feature):
-    chapters = {k: dict(title="Test title") for k in ROLES}
-    chapters["takeaway"]["line"] = "Check the tour in the saved review."
-    director = Script(feature=feature, rationale="Test source selection.", **chapters)
-    facts = dict(
-        default=[dict(button="Transactions")],
-        remembered=[dict(button="Insights"), dict(button="Budgets")],
-        v1=[{}, dict(button="Spending report", heading="Same page")],
-        review="Keep the second scene.",
-        runs={"v1": "aaa", "remembered": "bbb"},
+@pytest.mark.parametrize(
+    "source,scene", [("rename", "insights"), ("trace", "evidence")]
+)
+def test_actual_passage_selects_clip_and_copy(source, scene):
+    angle = Angle(
+        source=source,
+        passage=1,
+        pain="A reviewer loses context.",
+        hook="Can we still find it?",
+        proof="The recorded interaction preserves context.",
+        payoff="Send the verified tour.",
+        reason="Use the saved source for this audience.",
     )
-    script = ground(director, facts)
-    assert facts["review"] in script["request"]["line"]
-    assert "Transactions" in script["opening"]["line"]
-    assert ("Same page" in script["obstacle"]["line"]) == (feature == "rename")
-    plan = layout(
-        dict(facts={**facts, "v1": [{"button": "A"}, {"button": "B"}]}, script=script)
-    )
-    assert plan[0][0] == ["default", "remembered"]
-    assert len(plan) == len(ROLES)
+    story = assemble(DEFAULT, angle, RECORDS, {})
+    assert story["quote"] == next(r for r in RECORDS if r["key"] == source)["quotes"][0]
+    assert story["shots"][0][2] == angle.hook
+    assert story["shots"][7][0] == scene
+    assert story["shots"][7][2] == angle.proof
+    assert story["shots"][-1][2] == angle.payoff
     assert stamp(1510) == "00:01:00,400"
 
 
-def test_reject_missing_footage(tmp_path):
+def test_no_arbitrary_takes(tmp_path):
     with pytest.raises(ValueError):
-        observed(tmp_path)
+        take_evidence("../outside", tmp_path)
 
 
-def test_story_screen():
+def test_free_brief_screen():
     ui = AppTest.from_file(
-        str(Path(__file__).resolve().parents[1] / "repo_studio.py"), default_timeout=18
+        str(Path(__file__).resolve().parents[1] / "repo_studio.py"), default_timeout=20
     ).run()
-    ui.radio[0].set_value("DemoDirector story").run()
     assert not ui.exception
-    assert len([e for e in ui.expander if e.label == "Read checkpoint"]) == 3
-    ui.selectbox[0].set_value("Engineering leads").run()
-    assert not ui.exception and any(
-        b.label == "Generate story video" for b in ui.button
-    )
+    assert all("Why this cut changed" not in h.value for h in ui.subheader)
+    ui.radio[0].set_value("Story studio").run()
+    assert not ui.exception and not ui.selectbox
+    assert any(b.label == "Find a story" for b in ui.button)
+    ui.text_input[0].set_value("").run()
+    assert next(b for b in ui.button if b.label == "Find a story").disabled
