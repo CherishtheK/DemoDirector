@@ -1,0 +1,5 @@
+Read the selected workspace directly from Cognee. No new recording or model call.
+
+I need more explanation about this. I need a graph explainning the whole process. If I want to start over the demo. Is the congee memory available? Is the diagraph I see in the congee session further generated from the congee json？I haven't push anything right? Do you suggest that I push all the changes to my repo after this session?
+
+I still have around 2 hours on this project. How do you think I should arrange the time? have I achieved all the requirment? What other bonus points do you think I can acquire?
