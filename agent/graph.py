@@ -30,29 +30,40 @@ class Graph:
         )
 
     async def recall(self) -> list[Memory]:
+        texts = await self.sources(
+            ("verification", "feedback"),
+            "What does the Orbit investor want to see and how did Orbit create the task?",
+        )
+        memories = []
+        for source, text in texts.items():
+            memory = Memory.parse(text)
+            if memory.source != source:
+                raise ValueError("Memory source mismatch")
+            memories.append(memory)
+        return memories
+
+    async def sources(self, kinds: tuple[str, ...], query: str) -> dict[str, str]:
         import cognee
         from cognee.api.v1.datasets import datasets
 
         known = {d.name for d in await datasets.list_datasets()}
-        memories = []
+        selected = {}
         active = [
-            self.dataset(source)
-            for source in ("verification", "feedback")
-            if self.dataset(source) in known
+            self.dataset(source) for source in kinds if self.dataset(source) in known
         ]
         if not active:
-            return []
+            return {}
         # Semantic graph context identifies relevant documents. Preserve exact source
         # text and recency when an earlier review ranks above a new correction.
         contexts = await cognee.search(
-            "What does the Orbit investor want to see and how did Orbit create the task?",
+            query,
             query_type=cognee.SearchType.GRAPH_COMPLETION,
             datasets=active,
             only_context=True,
             top_k=6,
         )
         by_name = {row["dataset_name"]: str(row["search_result"]) for row in contexts}
-        for source in ("verification", "feedback"):
+        for source in kinds:
             name = self.dataset(source)
             if name not in known:
                 continue
@@ -81,8 +92,5 @@ class Graph:
             self.routes[source] = (
                 "Graph node + source verified" if match else "Latest indexed source"
             )
-            memory = Memory.parse(match or text)
-            if memory.source != source:
-                raise ValueError("Memory source mismatch")
-            memories.append(memory)
-        return memories
+            selected[source] = match or text
+        return selected

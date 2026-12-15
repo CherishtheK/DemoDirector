@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright, Browser
 from config import BASE, EXAMPLE, PLAN, Style
 from runtime.base import RuntimeBackend
 from runtime.local import LocalRuntime
-from models import Storyboard, Take, Brief
+from models import Storyboard, Take, Brief, ProjectAnalysis
 from agent.director import plan_story
 from agent.rescue import repair
 from tools.reuse import reuse
@@ -59,12 +59,15 @@ def run(
     notify: Callable[[str], None] = print,
     backend: RuntimeBackend = LocalRuntime(),
     renderer: Renderer = FFmpegRenderer(),
+    planner: Callable[[Browser, str, ProjectAnalysis, Path], Storyboard] | None = None,
 ) -> Path:
     """Run a local production, persist state transitions and return its directory."""
     if not 0 <= retries <= 3:
         raise ValueError("Choose 0 to 3 retries")
     if redo and not resume:
         raise ValueError("Use redo with resume")
+    if planner and (brief or plan or resume):
+        raise ValueError("Live discovery requires a fresh plan")
     if brief and (plan or resume):
         raise ValueError("Choose AI or a saved plan")
     root = root.resolve()
@@ -101,15 +104,14 @@ def run(
             (out / "application.txt").write_text(snapshot)
             event("plan")
             plan = plan or (resume / "storyboard.json" if resume else PLAN)
-            board = (
-                plan_story(analysis, snapshot, brief)
-                if brief
-                else (
-                    plan.model_copy(deep=True)
-                    if isinstance(plan, Storyboard)
-                    else Storyboard.model_validate_json(plan.read_text())
-                )
-            )
+            if planner:
+                board = planner(browser, origin, analysis, out)
+            elif brief:
+                board = plan_story(analysis, snapshot, brief)
+            elif isinstance(plan, Storyboard):
+                board = plan.model_copy(deep=True)
+            else:
+                board = Storyboard.model_validate_json(plan.read_text())
             if redo and redo not in {scene.id for scene in board.scenes}:
                 raise ValueError("Unknown scene")
             (out / "original_plan.json").write_text(board.model_dump_json(indent=2))
