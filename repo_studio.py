@@ -12,6 +12,7 @@ from prepare_pocket import ROOT, git
 from pocket import BRIEF, REVIEW, OUT
 from control_pair import matched_pair
 from tools.memory_panel import memory_panel
+from tools.story_panel import show as show_story
 from tools.build_panel import build_panel, cut_panel
 
 st.set_page_config(page_title="DemoDirector · Releases", page_icon="🎬", layout="wide")
@@ -127,6 +128,18 @@ def render_take(folder: Path):
             key=folder.name,
         )
 
+
+if (
+    st.radio(
+        "Studio",
+        ["Record a release", "DemoDirector story"],
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+    == "DemoDirector story"
+):
+    show_story()
+    st.stop()
 
 if not (ROOT / "node_modules/vite/bin/vite.js").exists():
     st.info("Prepare the trusted Pocket checkout first. See README for commands.")
