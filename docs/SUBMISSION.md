@@ -28,4 +28,4 @@ The pre-event recording MVP was reused. Entire tracked a fresh English Codex ses
 entire checkpoint explain 01M9XKJ8WGPQYD8MSRMVB84BFF
 ```
 
-The prototype runs locally. Source repository [CherishtheK/DemoDirector](https://github.com/CherishtheK/DemoDirector). Demonstrated bonuses include feedback-driven memory, real browser actions and visible sources. See [the live walkthrough](POCKET.md) and [90-second pitch](PITCH.md).
+The prototype runs locally. Source repository [CherishtheK/DemoDirector](https://github.com/CherishtheK/DemoDirector/tree/hackathon/pocket). Demonstrated bonuses include feedback-driven memory, real browser actions and a live Cognee graph with source-level inspection. See [the demo transcript](DEMO_TRANSCRIPT.md) and [90-second pitch](PITCH.md).

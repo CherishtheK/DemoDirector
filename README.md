@@ -2,6 +2,10 @@
 
 ## Repository studio · Track 7
 
+[Live demo transcript](docs/DEMO_TRANSCRIPT.md) · [Decision and evidence](docs/CONTROL.md)
+
+**Playback** shows a saved export. **Record v1** and **Record v2** launch a new browser run. **Inspect live graph** reads the selected workspace from Cognee and visualizes the verified tour and investor review. Green represents tour relationships and amber represents review relationships. Use **Sources used by saved v2** to inspect historical evidence when a later rehearsal has replaced the latest v1. **New demo workspace** creates a clean workspace without deleting previous runs.
+
 Record a developer demo across two real Git releases of Pocket. The recording engine launches Vite, explores approved controls in Chromium, recalls the previous verified tour and investor review from Cognee, and binds the plan to the current UI. Read the [submission summary](docs/SUBMISSION.md), [demo guide](docs/POCKET.md) and [control evidence](docs/CONTROL.md).
 
 Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, OpenSSL 3 and Git. The prepared repository is generated locally. Never run an unknown checkout on the host.

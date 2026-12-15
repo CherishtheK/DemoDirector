@@ -46,3 +46,9 @@ For a future Novita backend, implement RuntimeBackend.launch to create an isolat
 `agent/memory.py` validates the stored policy, applies exclusions, and builds an ordinary Storyboard. Review text is interpreted once at write time. Retrieval happens on every run. Only the app's allowlisted scenes, order and a verified Enter shortcut can change. Memory never supplies arbitrary actions. A failed provider call interrupts the workflow. If a post-export write fails the video remains available and the UI reports the failure.
 
 `decision.py` reads the reviewed project paragraph only when loading. The answer button runs a new query against the decision dataset and displays the retrieved paragraph with its checkpoint ID. The demo assumes a trusted local operator, sequential runs and a private local database. Workspace names separate datasets for demonstration and provide no access control.
+
+## Live graph inspector
+
+The repository studio starts memory_map.py in a separate process on user request. The worker opens the authorized dataset context for each of pocket_WORKSPACE_tour and pocket_WORKSPACE_review. It reads Cognee's graph engine without invoking the model. Each shown edge exists between entities connected to the selected document chunk. The inspector omits technical nodes, unrelated entities and unrelated workspaces. Extracted relations are interpretations of the sources. Expand the source panel to check the original content.
+
+Latest tour selects the most recent tour chunk and a review with the same run ID. The saved-v2 view additionally matches the exact source text recorded during planning. An edited review cannot silently replace the one used for a historical video. The UI holds a timestamped snapshot until refresh, a workspace switch or a new workflow operation. The graph does not drive a separate cached plan. Recording always performs its own independent Cognee recall.

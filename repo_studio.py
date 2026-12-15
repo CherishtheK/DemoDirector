@@ -1,6 +1,7 @@
 """Local developer demo. Only the reviewed Pocket checkout is runnable."""
 
 import json
+import uuid
 import re
 import subprocess
 import sys
@@ -10,6 +11,7 @@ from config import BASE
 from prepare_pocket import ROOT, git
 from pocket import BRIEF, REVIEW, OUT
 from control_pair import matched_pair
+from tools.memory_panel import memory_panel
 
 st.set_page_config(page_title="DemoDirector · Releases", page_icon="🎬", layout="wide")
 st.markdown(
@@ -100,6 +102,7 @@ def render_take(folder: Path):
     takes = read(folder, "verification_report")
     with st.container(border=True):
         st.markdown(f"**Pocket {info['tag']}**　 ·　`{info['sha'][:7]}`")
+        st.caption(f"Saved run · {folder.name[:8]}")
         st.video(str(folder / "demo_final.mp4"))
         for n, s in enumerate(scenes, 1):
             st.markdown(f"**0{n}**　{s['actions'][0]['target']['name']} → {s['title']}")
@@ -132,16 +135,28 @@ left, right = st.columns([0.31, 0.69], gap="large")
 with left:
     st.subheader("Source")
     st.text_input("Local Git repository", str(ROOT), disabled=True)
+    if "workspace" not in st.session_state:
+        st.session_state.workspace = "juniper"
     workspace = st.text_input(
         "Memory workspace",
-        "juniper",
+        key="workspace",
         max_chars=24,
         help="Use a new name to record a fresh baseline. Keep the same name for v2.",
     )
     if not re.fullmatch("[a-z0-9_]{1,24}", workspace):
         st.warning("Use lowercase letters, numbers and underscores.")
         st.stop()
-    tag = st.radio("Release", ["v1", "v2"], horizontal=True)
+
+    def fresh():
+        st.session_state.workspace = "demo_" + uuid.uuid4().hex[:6]
+        st.session_state.release = "v1"
+        st.session_state.pop("graph", None)
+
+    st.button(
+        "New demo workspace", on_click=fresh, help="Start empty and keep earlier runs."
+    )
+    st.caption("Keep this workspace name for the restart.")
+    tag = st.radio("Release", ["v1", "v2"], horizontal=True, key="release")
     st.caption(git("log", "-1", "--format=%h · %s", tag))
     brief = st.text_area("Developer brief", BRIEF, max_chars=250, height=88)
     st.caption(
@@ -154,6 +169,7 @@ with left:
         disabled=not trusted or not brief.strip(),
         use_container_width=True,
     ):
+        st.session_state.pop("graph", None)
         execute(
             [
                 "run",
@@ -177,12 +193,19 @@ with left:
             if execute(
                 ["review", "--workspace", workspace, "--run-id", runs["v1"].name], note
             ):
+                st.session_state.pop("graph", None)
                 st.success(
                     "Saved. Open a fresh session with the same workspace and record v2."
                 )
 
 with right:
-    st.subheader("Release recordings")
+    memory_panel(
+        workspace, read(runs["v2"], "discovery")["sources"] if "v2" in runs else None
+    )
+    st.subheader("Saved recordings")
+    st.caption(
+        "Playback shows prior exports. Record launches Pocket locally, rehearses the clicks and captures a new video."
+    )
     if not runs:
         st.info(
             "Start with v1, save an investor review, then use the same workspace for v2."

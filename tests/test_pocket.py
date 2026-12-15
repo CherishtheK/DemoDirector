@@ -49,7 +49,11 @@ def test_repository_ui():
     page = AppTest.from_file(
         str(Path(__file__).resolve().parents[1] / "repo_studio.py"), default_timeout=25
     ).run()
-    assert not page.exception and page.button[0].disabled
+    assert not page.exception
+    assert next(b for b in page.button if b.label == "Record v1").disabled
+    next(b for b in page.button if b.label == "New demo workspace").click().run()
+    assert page.text_input[1].value.startswith("demo_")
+    assert not page.get("video")
     page.text_input[1].set_value("test_new_workspace").run()
     assert not page.exception and not page.get("video")
 
@@ -59,13 +63,17 @@ def test_repository_ui():
     reason="Run the fresh juniper demonstration first",
 )
 def test_verified_versions():
-    runs = {}
-    for p in sorted(OUT.glob("*/discovery.json"), key=lambda p: p.stat().st_mtime):
-        info = json.loads(p.read_text())
-        if info["workspace"] == "juniper":
-            runs[info["tag"]] = (p.parent, info)
-    first, a = runs["v1"]
-    second, b = runs["v2"]
+    # The saved v2 comparison belongs to the tour named in the source record.
+    # A later v1 rehearsal can legitimately have a different scene order.
+    from control_pair import matched_pair
+
+    pair = matched_pair(OUT)
+    assert pair is not None
+    second, _ = pair
+    b = json.loads((second / "discovery.json").read_text())
+    first = OUT / b["sources"]["tour"]["run"]
+    a = json.loads((first / "discovery.json").read_text())
+    assert a["tag"] == "v1" and a["workspace"] == b["workspace"]
     assert a["brief"] == b["brief"] and a["sha"] != b["sha"]
     assert not a["sources"] and set(b["sources"]) == {"tour", "review"}
     assert all(item["run"] == first.name for item in b["sources"].values())
