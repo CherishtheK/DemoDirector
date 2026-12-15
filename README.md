@@ -1,8 +1,30 @@
 # DemoDirector
 
-## Hackathon studio · Track 7
+## Repository studio · Track 7
 
-Rehearse and record a trusted Orbit project, learn a verified keyboard shortcut, and remember an investor review across restarts. See the [submission summary and demo script](docs/SUBMISSION.md).
+Record a developer demo across two real Git releases of Pocket. The recording engine launches Vite, explores approved controls in Chromium, recalls the previous verified tour and investor review from Cognee, and binds the plan to the current UI. Read the [submission summary](docs/SUBMISSION.md), [demo guide](docs/POCKET.md) and [control evidence](docs/CONTROL.md).
+
+Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, OpenSSL 3 and Git. The prepared repository is generated locally. Never run an unknown checkout on the host.
+
+```sh
+python3.12 -m venv .venv-memory
+source .venv-memory/bin/activate
+pip install -r requirements-memory.txt
+playwright install chromium
+cp -n .env.example .env
+# Fill in LLM_API_KEY privately. Only use synthetic data.
+python prepare_pocket.py  # once, when outputs/prepared/pocket does not exist
+npm ci --prefix outputs/prepared/pocket --ignore-scripts
+python -m streamlit run repo_studio.py --server.address 127.0.0.1 --server.port 8503
+```
+
+Record v1 in workspace juniper. Save the sample review, start a fresh session and record v2 in juniper. Record v2 in the unused control workspace with the same brief to populate the separate matched view. For an entirely new demonstration, use a new workspace for both releases. The lower control panel is limited to juniper and control.
+
+The source restriction, data-demo-safe controls and matching by stable heading are deliberate constraints for this prepared demo. Never expose the studio publicly. The provider receives sample project text, browser content and feedback. API charges apply.
+
+## Earlier Orbit studio
+
+Rehearse and record a trusted Orbit project, learn a verified keyboard shortcut, and remember an investor review across restarts. See the [submission summary and demo script](docs/ORBIT.md).
 
 Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, and OpenSSL 3 for Ladybug. Run from the repository root.
 
