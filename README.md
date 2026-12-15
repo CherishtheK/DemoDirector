@@ -1,0 +1,45 @@
+# DemoDirector
+Local demo production for trusted Vite + React projects on macOS/Linux. Use Python 3.11+, Node 20.19+ and FFmpeg with ffprobe and libx264 on PATH.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+playwright install chromium
+npm ci --prefix examples/demo_target
+python -m pytest -q
+```
+
+Run the bundled board with `python main.py --trust-local`. Edit a copy of examples/orbit.json and supply `--plan path/to/board.json` to change interactions. Use `--project /absolute/trusted/path` for an installed Vite + React app with a matching plan. Never authorize unfamiliar code.
+
+## Studio
+From the repository root with the virtual environment active, run
+
+```sh
+python -m streamlit run app.py --server.address 127.0.0.1
+```
+
+Visit http://127.0.0.1:8501, choose Example, authorize Orbit and select Generate demo. The example is offline after installation. Use the Studio duration slider to distribute time across three scenes. Saved CLI plans use their own timing. Videos are silent with burned-in captions. The pitch script is for a human presenter.
+
+## Optional AI planning
+Copy .env.example to .env and set OPENAI_API_KEY, OPENAI_MODEL and OPENAI_BASE_URL. Use a Chat Completions endpoint supporting JSON object mode. The provider receives your brief, up to 3,000 characters of README and 4,000 characters of the running page's accessibility snapshot. Review this data first. The model's validated plan runs automatically. Use disposable, non-sensitive demo data and a trusted endpoint.
+
+```sh
+python main.py --trust-local --ai --description "Orbit launch board" --features "Add and complete tasks" --audience "Product managers" --seconds 20
+```
+
+## Recovery
+Every run prints its outputs directory. To re-record the add scene from a trusted prior run, substitute that directory for PRIOR below. Use the same project revision. Reuse checks paths and scene definitions, not file contents. To correct an interrupted plan, pass a corrected copy with --plan alongside --resume.
+
+```sh
+python main.py --trust-local --resume outputs/PRIOR --redo add --retries 1 --style Plum
+```
+
+Only verified, unchanged recordings are eligible for reuse. A failed rehearsal has no recording yet. Review execution_log.json, startup.log, verification_report.json and screenshots for diagnostics. A run is successful only when the last log event is complete. Outputs can contain private screen data. Do not publish the server or share a run archive without reviewing it.
+
+## Scope
+- Implemented locally: Vite inspection, authorized launch, independent scenes, rehearsal, recording, exact visibility assertions, typo repair, CLI reuse, FFmpeg export, SRT, Markdown and Streamlit.
+- Partial: AI planning tested with an HTTP fixture. Live model reliability is unknown. The app expects a single root page with no external services. The analyzer reports npm defaults and reads package metadata. It does not evaluate Vite configuration.
+- Planned: sandboxed remote repositories, richer assertions, audio, focus zoom and alternative renderers.
+
+Read [architecture](docs/ARCHITECTURE.md), [walkthrough](docs/CODE_WALKTHROUGH.md), [test history](docs/DEVELOPMENT_LOG.md) and [references](docs/REFERENCES.md).

@@ -1,0 +1,10 @@
+[server]
+address = "127.0.0.1"
+headless = true
+
+[theme]
+base = "light"
+primaryColor = "#5541CE"
+backgroundColor = "#FAFAFD"
+secondaryBackgroundColor = "#EEEDF6"
+textColor = "#1A1C37"

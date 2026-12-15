@@ -1,0 +1,21 @@
+{
+ "title":"Orbit",
+ "narrative":"From an idea to a finished launch.",
+ "scenes":[
+  {"id":"overview","title":"See progress","objective":"Show the launch board",
+   "actions":[{"kind":"navigate","value":"/"},{"kind":"wait_for","target":{"by":"heading","name":"Launch board"}}],
+   "assertions":[{"by":"text","name":"1 of 3 complete"}],
+   "narration":"Orbit shows the whole team what is ready and what still needs work.",
+   "caption":"See launch progress at a glance.","seconds":5},
+  {"id":"add","title":"Capture work","objective":"Create a task",
+   "actions":[{"kind":"fill","target":{"by":"label","name":"Task name"},"value":"Publish release notes"},{"kind":"click","target":{"by":"button","name":"Add task"}}],
+   "assertions":[{"by":"button","name":"Complete Publish release notes"}],
+   "narration":"Add release notes to the board without leaving the sprint.",
+   "caption":"Turn a launch idea into a task.","seconds":6},
+  {"id":"finish","title":"Close the loop","objective":"Move a task to Completed",
+   "actions":[{"kind":"click","target":{"by":"button","name":"Complete Design review"}}],
+   "assertions":[{"by":"text","name":"2 of 3 complete"},{"by":"text","name":"✓ Design review"}],
+   "narration":"Finish design review and the progress bar updates immediately.",
+   "caption":"Check off a task and watch progress update.","seconds":5}
+ ]
+}
