@@ -228,7 +228,12 @@ def get_story(folder):
 
 
 def produce(folder, fresh=False):
-    import subprocess, sys
+    import signal, subprocess, sys
+
+    # Streamlit worker threads can pass a blocked child-exit signal to Node,
+    # leaving Playwright waiting for Chrome even after it exits.
+    if hasattr(signal, "pthread_sigmask"):
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGCHLD})
     from tools.story_video import render
 
     data = get_story(folder)
