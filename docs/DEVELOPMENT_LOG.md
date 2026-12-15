@@ -35,3 +35,7 @@ The first comparison changed the release and the feedback together. We recorded 
 ## Story studio · From source to approved pitch
 
 We found that the story editor required an existing video even to generate a script. We split the dependency. A pitch now starts with a Cognee search across the reviewed Entire excerpts. The script can be reviewed and edited without recordings. The rendering step checks the footage and binds the saved lines to actual product scenes. The presenter can make a new recording or use verified takes. Feedback remains available in the secondary workspace.
+
+## One video and a viewer feedback loop
+
+The two recording surfaces made it hard to tell whether a user needed to record twice. Story studio now has one approval step and one player. A viewer note is stored in Cognee and retrieved by its source video and review identifiers. A first model test selected the spending report even though the note asked for more reading time. We added a check for explicit timing requests, tied the direction to the selected scene, and verified that the pitch shot grew from 7.6 to 9.6 seconds. One run of Pocket v2 passed all four browser checks. The fixture comparison remains a separate regression tool.

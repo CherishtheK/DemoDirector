@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from capture_studio import Camera
-from product_story import OUT, TAKES
+from product_story import OUT
 
 LIME = "#C7F79D"
 WHITE = "#F8FAFA"
@@ -53,27 +53,14 @@ def text(d, x, y, s, size, color=WHITE, bold=True, width=1740, anchor="la"):
     d.text((x, y), s, font=f, fill=color, anchor=anchor)
 
 
-# Left-column controls are filmed close up. The other shots show the full work surface.
-DETAIL = {
-    "export": (
-        "DemoDirector",
-        "Ready to share.",
-        "Save the MP4.",
-        (410, 550, 900, 300),
-    ),
-    "record": (
-        "Record a release",
-        "One brief.",
-        "Two verified scenes.",
-        (400, 712, 96, 278),
-    ),
-}
 CROPS = {
-    "source": (1230, 938, 104, 44),
+    "source": (478, 538, 100, 72),
+    "export": (1250, 420, 96, 64),
+    "record": (1250, 438, 96, 64),
     "outline": (1240, 924, 100, 42),
     "history": (500, 604, 84, 76),
     "draft": (790, 646, 550, 68),
-    "evidence": (850, 798, 478, 60),
+    "evidence": (496, 820, 88, 70),
     "edit": (796, 698, 548, 72),
     "insights": (1280, 638, 0, 0),
     "budgets": (1280, 638, 0, 0),
@@ -90,19 +77,8 @@ def frame(path, shot, index, total):
     d.rectangle((0, 82, 1919, 927), fill="#F8FAFC")
     d.rectangle((0, 927, 1919, 931), fill="#305951")
     d.rectangle((0, 927, int(1919 * (index + 1) / total), 931), fill=LIME)
-    if key in DETAIL:
-        section, a, b, crop = DETAIL[key]
-        d.rectangle((0, 82, 906, 926), fill="#17483D")
-        text(d, 74, 294, section.upper(), 27, LIME)
-        text(d, 72, 384, a, 78, width=750)
-        text(d, 72, 487, b, 78, width=750)
-        text(d, 74, 667, "POCKET     /     RECORDED IN CHROME", 22, "#C7DED2", False)
-        x = 1404
-    else:
-        crop = CROPS[key]
-        x = 960
-    if key == "record":
-        text(d, 1430, 31, "WAIT SHORTENED", 20, "#AECBBF")
+    crop = CROPS[key]
+    x = 960
     words = caption.split()
     if len(caption) > 83:
         k = min(
@@ -153,12 +129,27 @@ def capture_editor(folder, tmp):
                 )
 
             cam.film("edit", highlight)
+            cam.film("evidence")
+            for key, label in [
+                ("source", "Viewer feedback"),
+                ("record", "Recording brief"),
+                ("export", "Viewer feedback"),
+            ]:
+                elements = p.get_by_role("heading", name=label, exact=False)
+                section = elements.first if key == "source" else elements.last
+                section.evaluate(
+                    "(e)=>e.closest('[data-testid=stMain]').scrollBy({top:e.getBoundingClientRect().top-98,behavior:'instant'})"
+                )
+                p.wait_for_timeout(450)
+                if key == "source":
+                    p.get_by_text("View story memory", exact=True).first.click()
+                    p.wait_for_timeout(900)
+                cam.film(key)
         finally:
             browser.close()
 
 
 def render(folder, story, facts):
-    takes = TAKES / facts["take"]
     v2 = OUT / facts["runs"]["v2"] / "demo_final.mp4"
     with tempfile.TemporaryDirectory(dir=folder) as name:
         tmp = Path(name)
@@ -173,6 +164,10 @@ def render(folder, story, facts):
             )
             if key == "draft":
                 frames = max(frames, 190)
+            if key == (
+                story["shots"][6][0] if story["focus"] == "proof" else story["focus"]
+            ):
+                frames += 50
             sec = frames / 25
             start = 0
             if key in ("insights", "budgets"):
@@ -180,9 +175,7 @@ def render(folder, story, facts):
                 start = 2 if key == "insights" else 8
                 span = 5.92
             else:
-                video = (
-                    tmp if key in ("outline", "history", "draft", "edit") else takes
-                ) / (key + ".mp4")
+                video = tmp / (key + ".mp4")
                 span = duration(video)
             (w, h, x, y), center = frame(tmp / "card.png", shot, i, len(story["shots"]))
             part = tmp / f"{i}.mp4"

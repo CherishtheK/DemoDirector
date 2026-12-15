@@ -26,10 +26,12 @@ Go to http://127.0.0.1:8503 and click **Draft full pitch** with the failed-brows
 
 ## Read the pitch, then show the product
 
-> On the left is the evidence. On the right is the full pitch it inspired. I can change every word before we record.
+> On the left are the original test and a viewer’s request for more reading time. On the right is the entire pitch. Look at the recording brief below. The pitch now stays on screen two seconds longer. I can edit every word and approve the timing before we record.
 >
 > Now watch what happens. DemoDirector launches Pocket, explores the interface and rehearses the clicks. Insights opens Spending by category. There’s the report we were looking for.
 >
-> The developer gets a captioned video, a script and a link to the decision behind it. That’s a story you can show and a claim you can check.
+> I get one captioned video. Right below it I can leave feedback. Cognee brings that note into my next script and recording brief, even if I start a fresh session.
 
-Use the same reviewed brief when demonstrating this exact outcome. If the agent selects another incident, describe that evidence. Identify saved playback as an earlier recording. If there is time, show **Record a release → Inspect live graph** and the matching feedback as a secondary example.
+Use the same reviewed brief when demonstrating this exact outcome. If the agent selects another incident, describe that evidence. Identify saved playback as an earlier recording.
+
+For a live feedback test, save “Give the budget more screen time and explain why it matters to a family.” Start a fresh browser session, draft again, and point to the note and the selected budget hold. Stop before recording.

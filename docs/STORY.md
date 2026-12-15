@@ -4,9 +4,9 @@ Start with the [README setup](../README.md). Index the three reviewed developmen
 
 1. Open http://127.0.0.1:8503. Enter an audience and goal, then click **Draft full pitch**. Each draft retrieves the reviewed Entire excerpts through Cognee. This step needs no video files.
 2. Read the original incident and the entire pitch side by side. Each of the nine lines becomes one subtitle. Keep at least two words and at most 145 characters per line. Blank lines are optional. Edit the transcript, save it or download the text before recording.
-3. Open the shot list. For a new capture select **Capture new Pocket footage in Chrome** and approve the pitch. A new workspace runs the local Pocket fixture with paid model calls. It rehearses and records both releases and checks the tour and review IDs. Keep Streamlit running on port 8503 throughout.
-4. With verified takes available you may reuse them for a faster export. The renderer still captures the reviewed Story studio page in Chrome. It uses the approved transcript verbatim as the English captions. Download the silent MP4, SRT and script with source notes.
-5. **Record a release** is the secondary workspace for manual recording, feedback and graph inspection. A newly recorded take is a different action from playing an earlier video.
+3. Review the recording brief. Choose a moment to hold for two extra seconds. The generator uses the approved subtitles and timing, with a fixed set of nine shot types. **Approve & generate video** launches the prepared Pocket v2 checkout in Chrome, locates the spending report and monthly budget by heading, verifies both in rehearsal and recording, and exports one silent MP4. Keep Streamlit running on port 8503. If verified fixture footage already exists, reuse is optional.
+4. Under the video, use **Save feedback to Cognee** with sample text only. Cognee stores the exact note, a unique ID and its source video ID in `demodirector_story_feedback`. The local index `outputs/story_reviews.json` holds only IDs. The studio verifies the saved note with a fresh search before confirming success.
+5. Start a fresh session and click **Draft full pitch**. The model receives the reviewed Entire evidence, the latest three retrieved notes for this local project, and the last reviewed script if available. Newer feedback takes priority. **View story memory** visualizes the retrieved sources used by this draft. Missing indexed feedback blocks drafting. The user remains in control of the final transcript and timing. No second video is required to see the effect.
 
 ## CLI
 
