@@ -38,25 +38,19 @@ Avoid using the shared juniper workspace for a fresh baseline. Its latest v1 may
 
 Check the actual recordings before making that last claim. If the generated order differs, describe the observed result. Never present a failed run as a successful one.
 
-**Show How memory changed this demo.**
+**6 · Open Story studio. Show the source, opening and captioned scene.**
 
-> Follow the destination in the middle. The page title stayed the same, even though the button changed. The numbered rows show where each scene ended up. This comparison uses the actual recorded actions.
+> A developer found that the old report button no longer existed. That’s a better opening than a list of features. A reviewer asked for the report, so can we still show it? Watch the agent reach the same destination through Insights.
 
-**6 · Switch to juniper and scroll to v2 with and without memory.**
+**7 · Play the product demo. Open the source if asked.**
 
-> Here are two saved runs with the same v2 commit and identical brief. Without the stored sources, the tour goes from Transactions to Insights. With the review, it goes from Insights to Budgets. Keeping the release constant makes the comparison easier to interpret.
-
-**7 · Scroll to Ask DemoDirector about its build. Select “Why did we add a no-memory control?” and click Ask Cognee.**
-
-> Now the agent can explain a decision about its own development. Cognee retrieves the original reasoning and experimental design from reviewed Entire excerpts. You can check the source against this checkpoint.
-
-Open the Entire checkpoint in a terminal.
+> The line on screen came from an actual browser test preserved in Entire. You can change the brief, edit the captions, or follow the claim back to its source.
 
 ```sh
-entire checkpoint explain 01M9XKJ8WGPQYD8MSRMVB84BFF
+entire checkpoint explain 01M9XK9KFD1YSQJSGK2NZ2KJ7M
 ```
 
-> Initially we compared v1 with v2. We realized the product and the memory had both changed. This checkpoint shows the decision to add a same-release control and the tests that reject invalid pairs.
+For a separate experiment, expand **Recorded control experiment** under juniper. The decision to hold the release and brief constant is in checkpoint `01M9XKJ8WGPQYD8MSRMVB84BFF`.
 
 ## If there is no time for generation
 

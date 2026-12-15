@@ -1,21 +1,37 @@
-"""Compose the actual matched Pocket exports into an English narrated case study."""
+"""Render one product walkthrough, with captions and no synthetic voice."""
 
-import json, math, subprocess, tempfile
+import math, subprocess, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+from playwright.sync_api import sync_playwright
+from capture_studio import Camera
+from product_story import OUT, TAKES, get_story
 
-from product_story import ROOT, ROLES, observed
-
-LIME = "#C0FA98"
-WHITE = "#F4FAF8"
-
-
-def run(*args):
-    subprocess.run(args, check=True, timeout=110)
+LIME = "#C7F79D"
+WHITE = "#F8FAFA"
 
 
 def ff(*args):
-    run("ffmpeg", "-v", "error", "-y", *map(str, args))
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-y", *map(str, args)], check=True, timeout=120
+    )
+
+
+def duration(path):
+    return float(
+        subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-of",
+                "csv=p=0",
+                "-show_entries",
+                "format=duration",
+                path,
+            ]
+        )
+    )
 
 
 def stamp(frames):
@@ -23,210 +39,192 @@ def stamp(frames):
     return f"{seconds//3600:02}:{seconds//60%60:02}:{seconds%60:02},{ms:03}"
 
 
-def text(d, x, y, s, size, color=WHITE, bold=True, center=False, width=1780):
+def text(d, x, y, s, size, color=WHITE, bold=True, width=1740, anchor="la"):
     while True:
-        f = ImageFont.truetype("Arial Bold.ttf" if bold else "Arial.ttf", size)
-        if d.textlength(s, font=f) <= width or size <= 19:
+        try:
+            f = ImageFont.truetype("Arial Bold.ttf" if bold else "Arial.ttf", size)
+        except OSError:
+            f = ImageFont.truetype(
+                "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf", size
+            )
+        if d.textlength(s, font=f) <= width:
             break
         size -= 1
-    d.text((x, y), s, font=f, fill=color, anchor="ma" if center else "la")
+    d.text((x, y), s, font=f, fill=color, anchor=anchor)
 
 
-def plate(i, beat, labels, notes, path, story):
-    im = Image.new("RGB", (1920, 1080), "#0C2928")
-    d = ImageDraw.Draw(im)
-    for j in range(len(ROLES)):
-        d.rounded_rectangle(
-            (64 + 300 * j, 35, 353 + 300 * j, 42),
-            radius=3,
-            fill=LIME if j <= i else "#28504D",
+# Left-column controls are filmed close up. The other shots show the full work surface.
+DETAIL = {
+    "export": (
+        "DemoDirector",
+        "Ready to share.",
+        "Save the MP4.",
+        (410, 550, 900, 300),
+    ),
+    "record": (
+        "Record a release",
+        "One brief.",
+        "Two verified scenes.",
+        (400, 712, 96, 278),
+    ),
+    "review": (
+        "Keep the feedback",
+        "Lead with the",
+        "second scene.",
+        (406, 456, 90, 378),
+    ),
+    "release": ("Fresh session", "Same workspace.", "New release.", (408, 550, 92, 60)),
+    "recall": (
+        "Recall and plan",
+        "The review travels",
+        "with the project.",
+        (404, 598, 92, 392),
+    ),
+}
+CROPS = {
+    "source": (1230, 938, 104, 44),
+    "outline": (1240, 732, 100, 208),
+    "evidence": (850, 798, 478, 60),
+    "edit": (1240, 590, 100, 318),
+    "insights": (1280, 638, 0, 0),
+    "budgets": (1280, 638, 0, 0),
+}
+
+
+def frame(path, shot, index, total):
+    key, title, caption = shot
+    canvas = Image.new("RGB", (1920, 1080), "#102F2B")
+    d = ImageDraw.Draw(canvas)
+    text(d, 60, 28, "DEMODIRECTOR", 30, LIME)
+    text(d, 340, 28, title, 30)
+    text(d, 1755, 30, f"{index+1:02} / {total:02}", 24, "#D6E9E0")
+    d.rectangle((0, 82, 1919, 927), fill="#F8FAFC")
+    d.rectangle((0, 927, 1919, 931), fill="#305951")
+    d.rectangle((0, 927, int(1919 * (index + 1) / total), 931), fill=LIME)
+    if key in DETAIL:
+        section, a, b, crop = DETAIL[key]
+        d.rectangle((0, 82, 906, 926), fill="#17483D")
+        text(d, 74, 294, section.upper(), 27, LIME)
+        text(d, 72, 384, a, 78, width=750)
+        text(d, 72, 487, b, 78, width=750)
+        text(d, 74, 667, "POCKET     /     RECORDED IN CHROME", 22, "#C7DED2", False)
+        x = 1404
+    else:
+        crop = CROPS[key]
+        x = 960
+    if key in ("record", "review", "recall"):
+        text(d, 1430, 31, "WAIT SHORTENED", 20, "#AECBBF")
+    words = caption.split()
+    if len(caption) > 83:
+        k = min(
+            range(1, len(words)),
+            key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))),
         )
-    text(d, 64, 69, "DEMODIRECTOR     /     POCKET", 26, LIME)
-    text(d, 1770, 69, f"0{i+1} / 06", 25, "#ADC8BF")
-    if i == 4:
-        control = next(r for r in story["sources"] if r["key"] == "control")
-        text(d, 64, 125, beat["title"], 66)
-        d.rounded_rectangle((64, 248, 1856, 756), radius=26, fill="#18413E")
-        text(d, 116, 295, "ENTIRE    /    " + control["id"], 29, LIME)
-        text(d, 116, 374, "“" + control["quotes"][0] + "”", 48, width=1660)
-        text(d, 116, 511, "Held fixed", 31, "#b1cec4")
-        text(d, 116, 571, "Pocket v2  ·  " + story["facts"]["sha"][:10], 40)
-        text(d, 116, 638, "Identical developer brief", 37, WHITE, False)
-        text(d, 1030, 511, "What changed", 31, "#b1cec4")
-        text(d, 1030, 571, "Prior tour + feedback", 40)
-        text(d, 1030, 638, "Transactions  →  Insights first", 37, WHITE, False)
-        text(d, 64, 785, control["quotes"][2], 28, "#B4D5CD", False)
-    elif i == 5:
-        text(d, 960, 300, "DemoDirector", 112, LIME, center=True)
-        text(d, 960, 490, beat["title"], 59, center=True)
+        lines = [" ".join(words[:k]), " ".join(words[k:])]
+    else:
+        lines = [caption]
+    for line_no, line in enumerate(lines):
         text(
             d,
             960,
-            670,
-            "github.com/CherishtheK/DemoDirector",
-            38,
-            "#AFD5C5",
+            1002 + (line_no - (len(lines) - 1) / 2) * 53,
+            line,
+            42,
+            WHITE,
             False,
-            True,
+            anchor="mm",
         )
-    else:
-        text(d, 60, 112, beat["title"], 65)
-        for j, (label, note) in enumerate(zip(labels, notes)):
-            x = 64 + 920 * j
-            text(d, x, 217, label, 36, LIME if j else WHITE, width=860)
-            text(d, x, 791, note, 29, "#B4D5CD", False, width=864)
-    d.line((64, 866, 1856, 866), fill="#3A625A", width=2)
-    words = beat["line"].split()
-    cut = min(
-        range(1, len(words)),
-        key=lambda k: abs(len(" ".join(words[:k])) - len(" ".join(words[k:]))),
-    )
-    for n, s in enumerate([words[:cut], words[cut:]]):
-        text(d, 960, 905 + n * 58, " ".join(s), 39, WHITE, False, True)
-    im.save(path)
+    canvas.save(path)
+    return crop, x
 
 
-def layout(story):
-    f = story["facts"]
-    a, b, c = "default", "remembered", "v1"
+def capture_editor(folder, tmp):
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome")
+        try:
+            cam = Camera(browser, tmp)
+            p = cam.p = browser.new_page(
+                viewport={"width": 1440, "height": 1000}, color_scheme="light"
+            )
+            p.goto("http://127.0.0.1:8503/?shot=" + folder.name)
+            cam.txt("Edit the captions").wait_for(timeout=20000)
+            p.wait_for_timeout(750)
+            cam.film("outline")
+            cam.focus("Edit the captions", 110)
+            box = p.get_by_label("01   Start with a repository", exact=True)
+            line = box.input_value()
+            box.fill("")
 
-    def names(k):
-        return "  →  ".join(v["button"] for v in f[k])
+            def type_caption():
+                box.evaluate(
+                    """(el,text) => {
+                    let i=0;
+                    const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
+                    const timer=setInterval(()=>{
+                        i+=2;
+                        set.call(el,text.slice(0,i));
+                        el.dispatchEvent(new Event('input',{bubbles:true}));
+                        if(i>=text.length)clearInterval(timer)
+                    },45)
+                }""",
+                    line,
+                )
 
-    overview = (
-        [a, b],
-        [2, 2],
-        ["Without prior memory", "With the review"],
-        [names(a), names(b)],
-    )
-    if story["script"]["feature"] == "rename":
-        obstacle = (
-            [c, b],
-            [8, 2],
-            ["Before   /   Spending report", "After   /   Insights"],
-            ["Spending by category", "Same verified destination"],
-        )
-    else:
-        obstacle = (
-            [c, b],
-            [8, 2],
-            [
-                "Original tour   /   " + f["runs"][c][:8],
-                "Saved v2   /   " + f["runs"][b][:8],
-            ],
-            ["Source of the review", "Linked to tour " + f["runs"][c][:8]],
-        )
-    return [
-        overview,
-        (
-            [c, c],
-            [2, 8],
-            ["01   Transactions", "02   Spending report"],
-            ["Remove this opening", "Lead with this report"],
-        ),
-        obstacle,
-        (
-            [b, b],
-            [2, 8],
-            ["01   Insights", "02   Budgets"],
-            ["Previous second scene", "New to the tour"],
-        ),
-        ([], [], [], []),
-        ([], [], [], []),
-    ]
+            cam.film("edit", type_caption, seconds=3.2)
+            if box.input_value() != line:
+                raise ValueError("Caption preview incomplete")
+        finally:
+            browser.close()
 
 
 def render(folder):
-    story = json.loads((folder / "story.json").read_text())
-    facts = observed(ROOT)
-    if facts != story["facts"]:
-        raise ValueError("The matched recordings changed. Generate a fresh story.")
-    with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        work = Path(tmp)
-        clips = []
-        subs = []
-        start = 0
-        for i, (role, (keys, offsets, labels, notes)) in enumerate(
-            zip(ROLES, layout(story))
-        ):
-            beat = story["script"][role]
-            plate(i, beat, labels, notes, work / "card.png", story)
-            audio = work / f"{i}.aiff"
-            run(
-                "say",
-                "-v",
-                "Samantha",
-                "-r",
-                "169",
-                "-o",
-                str(audio),
-                "--",
-                beat["line"]
-                .replace("DemoDirector", "Demo Director")
-                .replace("Cognee", "Cog knee"),
+    story = get_story(folder)
+    takes = TAKES / story["facts"]["take"]
+    v2 = OUT / story["facts"]["runs"]["v2"] / "demo_final.mp4"
+    with tempfile.TemporaryDirectory(dir=folder) as name:
+        tmp = Path(name)
+        capture_editor(folder, tmp)
+        cues = []
+        clock = 0
+        parts = []
+        for i, shot in enumerate(story["shots"]):
+            key, _, caption = shot
+            frames = math.ceil(
+                max(4.0, min(8, len(caption.split()) / 2.85 + 0.85)) * 25
             )
-            duration = float(
-                subprocess.check_output(
-                    [
-                        "ffprobe",
-                        "-v",
-                        "error",
-                        "-show_entries",
-                        "format=duration",
-                        "-of",
-                        "csv=p=0",
-                        str(audio),
-                    ]
-                )
-            )
-            if duration < 1:
-                raise ValueError("Local speech synthesis failed")
-            frames = math.ceil((duration + 0.8) * 25)
+            if key == "outline":
+                frames = max(frames, 190)
             sec = frames / 25
-            subs.append(
-                f"{i+1}\n{stamp(start)} --> {stamp(start+frames-1)}\n{beat['line']}\n"
-            )
-            start += frames
-            args = ["-loop", 1, "-framerate", 25, "-i", work / "card.png", "-i", audio]
-            filters = []
-            for j, (key, offset) in enumerate(zip(keys, offsets)):
-                args += [
-                    "-ss",
-                    offset,
-                    "-t",
-                    5.94,
-                    "-i",
-                    ROOT / facts["runs"][key] / "demo_final.mp4",
-                ]
-                filters.append(
-                    f"[{j+2}:v]setpts=(PTS-STARTPTS)*{sec/6},fps=25,scale=872:490,setsar=1,tpad=stop_mode=clone:stop_duration=3[v{j}]"
-                )
-            filters.append(
-                "[0:v][v0]overlay=64:275[t];[t][v1]overlay=984:275[v]"
-                if keys
-                else "[0:v]null[v]"
-            )
-            clip = work / f"{i}.mp4"
+            start = 0
+            if key in ("insights", "budgets"):
+                video = v2
+                start = 2 if key == "insights" else 8
+                span = 5.92
+            else:
+                video = (tmp if key in ("outline", "edit") else takes) / (key + ".mp4")
+                span = duration(video)
+            (w, h, x, y), center = frame(tmp / "card.png", shot, i, len(story["shots"]))
+            part = tmp / f"{i}.mp4"
             ff(
-                *args,
+                "-loop",
+                1,
+                "-framerate",
+                25,
+                "-i",
+                tmp / "card.png",
+                "-ss",
+                start,
+                "-t",
+                span,
+                "-i",
+                video,
                 "-filter_complex",
-                ";".join(filters),
+                f"[1:v]crop={w}:{h}:{x}:{y},setpts=(PTS-STARTPTS)*{sec/span},fps=25,scale=1900:834:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos:out_range=tv,format=yuv420p,setsar=1,tpad=stop_mode=clone:stop_duration=3[screen];[0:v][screen]overlay={center}-w/2:504-h/2:shortest=1,setparams=range=limited:colorspace=bt709,setsar=1[v]",
                 "-map",
                 "[v]",
-                "-map",
-                "1:a",
-                "-af",
-                "adelay=250:all=1,apad",
-                "-ar",
-                48000,
-                "-ac",
-                2,
-                "-c:a",
-                "aac",
-                "-t",
-                sec,
-                "-pix_fmt",
-                "yuv420p",
+                "-an",
+                "-frames:v",
+                frames,
                 "-c:v",
                 "libx264",
                 "-threads",
@@ -234,27 +232,29 @@ def render(folder):
                 "-preset",
                 "veryfast",
                 "-crf",
-                17,
-                clip,
+                16,
+                "-pix_fmt",
+                "yuv420p",
+                part,
             )
-            clips.append("file '" + clip.name + "'")
-        (work / "parts.txt").write_text("\n".join(clips) + "\n")
+            parts.append("file '" + part.name + "'")
+            cues.append(
+                f"{i+1}\n{stamp(clock)} --> {stamp(clock+frames-1)}\n{caption}\n"
+            )
+            clock += frames
+        (tmp / "list.txt").write_text("\n".join(parts) + "\n")
         ff(
             "-f",
             "concat",
             "-i",
-            work / "parts.txt",
-            "-c:v",
+            tmp / "list.txt",
+            "-c",
             "copy",
-            "-af",
-            "aresample=async=1:first_pts=0",
-            "-c:a",
-            "aac",
-            "-b:a",
-            "160k",
             "-movflags",
             "+faststart",
-            work / "story.mp4",
+            tmp / "story.mp4",
         )
-        (folder / "captions.srt").write_text("\n".join(subs))
-        (work / "story.mp4").replace(folder / "story.mp4")
+        if abs(duration(tmp / "story.mp4") - clock / 25) > 0.12:
+            raise ValueError("Unexpected clip duration")
+        (folder / "captions.srt").write_text("\n".join(cues))
+        (tmp / "story.mp4").replace(folder / "story.mp4")

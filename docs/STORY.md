@@ -1,34 +1,28 @@
-# DemoDirector presents itself
+# From a broken click to a product demo
 
-## A 20-second opening
+A release changes a button name. The reviewer still wants the report behind it. Can DemoDirector keep that request when it records the next release?
 
-> Same code, same brief. Why did one tour start on Transactions and the other on Insights? The reviewer never named either button. And the button they had seen no longer existed.
+The studio uses the developer’s real browser observation as a story lead. Open **Story studio**, describe who will watch and what matters to them, and click **Find a story**. A new draft retrieves three reviewed Entire records from Cognee. The editor picks the relevant friction, cites the matching passage, and proposes the opening, the scene that demonstrates the feature, and a closing caption. Inspect the source or edit the captions before rendering.
 
-Play the **Hackathon judges** export under **DemoDirector story**. The reviewed destination still has the heading “Spending by category.” Show both buttons reaching it. Only then open **Development journey** and expand **A saved click would break**. The test finding explains why the old click was unsafe to reuse.
+For the renamed control, the proof is the new Insights button opening Spending by category. For a brief about finding the original review after another rehearsal, the proof is the workspace’s saved tour and matching review in the graph. Only the product workflow appears in the film. The experiment remains available separately under **Recorded control experiment**.
 
-Switch to **Engineering leads**. The question changes to “Which feedback did this particular video use?” A newer rehearsal could make the latest feedback misleading. Show the saved tour and source ID. **Why these moments?** exposes the editorial choice and **Read checkpoint** links back to the commit.
+## Run locally
 
-## Reproduce the case study
-
-Use the Pocket setup in the README. On macOS install the Samantha voice, Arial fonts and FFmpeg with libx264. Build the juniper v1, review, juniper v2 and control v2 runs as described in the README. Video inputs, API credentials and the graph are local. The story builder checks the original tour and the two matching runs against the documented Pocket example. It stops if a different set of actions would make the story inaccurate.
+Use the README environment, Chrome, FFmpeg with libx264, and Arial or DejaVu Sans. Start the studio on port 8503. Run the following in another terminal from the repository root.
 
 ```sh
-# Optional on a machine with the original Entire refs and Git history
+# Optional, with the original Git history and Entire checkpoint refs
 python story_memory.py verify
-# Index the three reviewed decisions once, then test retrieval
+# Build the reviewed Cognee dataset once
 python story_memory.py load
-python story_memory.py check
-# Generate a new script, evidence manifest, subtitles and narrated video
-python product_story.py "Hackathon judges" --render
+# Once per new set of source takes, using sample API calls and a fresh workspace
+python capture_studio.py --record-pocket
 ```
 
-You can also select **Product teams** or **Engineering leads** in the studio and click **Generate story video**. The button starts a new story from existing footage. Playback uses the latest successful local export for that audience. Use **Record a release** for a new browser capture.
+**Find a story** uses the saved takes. **Render product demo** captures the current storyboard and edits the actual studio interactions and verified Pocket footage into a subtitled MP4. It also produces an SRT and a script with source notes. No voice service is called. For a CLI render with the studio running:
 
-## What the product does
+```sh
+python product_story.py --brief "Show how a saved review survives a renamed button." --render
+```
 
-1. The curated file contains nine excerpts from three Entire sessions. Verification checks the original transcript and commit trailer. Ingestion sends only reviewed passages and IDs to Cognee under `demo_story_evidence`.
-2. Each new story queries that dataset and checks all excerpts against the reviewed source. The editor receives the excerpts, the audience and the sample recording facts. The comparison decision is required. The model picks a second decision, proposes titles, explains selection and writes the closing line. `STORY_MODEL` defaults to `gpt-4.1`.
-3. The factual narration uses templates tied to verified button names, original feedback and the selected decision. Different audiences can share the same evidence. A viewer can inspect the full three-step timeline separately. The timeline reads the reviewed file and marks which records went into the saved cut.
-4. Local speech synthesis and FFmpeg assemble six chapters from the saved 16-second Pocket exports. The MP4 includes the source of the experimental decision. Files appear under `outputs/stories/<id>/`. Each export is a new folder. Editorial review is recommended before presenting model-written copy.
-
-This is a prepared case study of DemoDirector's behavior. The development records belong to DemoDirector. They do not establish what Pocket customers wanted. The investor review is sample data. Separate runs can vary and the default director uses the first two views without feedback. The comparison illustrates behavior under these conditions.
+The prepared walkthrough expects Pocket’s Spending report to be reachable via Insights, followed by Budgets. Checks reject other outcomes and mismatched source IDs. Playback duration and editing compress processing time. Each draft stays under `outputs/stories`. Repository history is curated from DemoDirector’s own checkpoints. No actual customer complaint is inferred from the sample review. The model sees the reviewed excerpts and sample evidence. Review generated captions before sharing.

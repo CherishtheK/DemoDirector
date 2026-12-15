@@ -2,13 +2,11 @@
 
 ## Repository studio · Track 7
 
-**[DemoDirector presents itself](docs/STORY.md)** · Choose **DemoDirector story** for an audience-specific video built from verified Pocket recordings and three reviewed Entire decisions. The optional narrated export uses macOS speech and FFmpeg. Index the reviewed decisions once with `python story_memory.py load` after configuring the provider.
+**[Story studio](docs/STORY.md)** turns a real development setback into an editable product walkthrough. Write a viewer brief, trace the opening to an Entire passage retrieved from Cognee and export a captioned video of the product in use. See the guide for the one-time Chrome capture setup.
 
 [Live demo transcript](docs/DEMO_TRANSCRIPT.md) · [Decision and evidence](docs/CONTROL.md)
 
 **Playback** shows a saved export. **Record v1** and **Record v2** launch a new browser run. **Inspect live graph** reads the selected workspace from Cognee and visualizes the verified tour and investor review. Green represents tour relationships and amber represents review relationships. Use **Sources used by saved v2** to inspect historical evidence when a later rehearsal has replaced the latest v1. **New demo workspace** creates a clean workspace without deleting previous runs.
-
-**How memory changed this demo** reconstructs omissions, position and label changes, and additions from the saved v2 source and actual clicks. **Ask DemoDirector about its build** retrieves quotes from the Entire decision checkpoint in a separate Cognee dataset. Pick one of three questions and press **Ask Cognee**.
 
 Record a developer demo across two real Git releases of Pocket. The recording engine launches Vite, explores approved controls in Chromium, recalls the previous verified tour and investor review from Cognee, and binds the plan to the current UI. Read the [submission summary](docs/SUBMISSION.md), [demo guide](docs/POCKET.md) and [control evidence](docs/CONTROL.md).
 
@@ -21,7 +19,7 @@ pip install -r requirements-memory.txt
 playwright install chromium
 cp -n .env.example .env
 # Fill in LLM_API_KEY privately. Only use synthetic data.
-python pocket_decision.py load  # index the reviewed Entire excerpts once for build Q&A
+python story_memory.py load  # index the reviewed Entire passages for Story studio
 python prepare_pocket.py  # once, when outputs/prepared/pocket does not exist
 npm ci --prefix outputs/prepared/pocket --ignore-scripts
 python -m streamlit run repo_studio.py --server.address 127.0.0.1 --server.port 8503
