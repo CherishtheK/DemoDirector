@@ -6,3 +6,5 @@ main{width:84%;margin:32px auto}section{background:radial-gradient(circle at 83%
 small{letter-spacing:2px;color:#dbd8ff}h1{font-size:42px;margin:10px 0}progress{accent-color:#72ffda;width:40%;height:12px}
 form{margin:24px 0}input,button,p{font:inherit;border:1px solid #dfe2ef;background:white;border-radius:12px;padding:16px 22px}
 input{flex:1}form button{background:#523be2;color:white}article{align-items:start}article div{flex:1}h3{margin:0 0 12px}article button,p{width:100%;text-align:left;display:block;margin:8px 0}button{cursor:pointer}button:hover{box-shadow:0 0 0 3px #bcb6ff}p{background:#ddf6ef;color:#14614a}
+form small{color:#4934cc;letter-spacing:0;font-weight:bold}
+form button:disabled{background:#74798d;cursor:not-allowed;box-shadow:none}

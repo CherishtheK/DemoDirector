@@ -6,3 +6,8 @@ node_modules/
 __pycache__/
 .pytest_cache/
 .DS_Store
+.cognee*
+.data_storage/
+.system/
+logs/
+.venv-memory/

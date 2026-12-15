@@ -6,6 +6,9 @@ from urllib.request import urlopen
 
 
 class LocalRuntime:
+    def __init__(self, *, keyboard_only: bool = False):
+        self.keyboard_only = keyboard_only
+
     @contextmanager
     def launch(self, root: Path, log: Path, *, trusted: bool) -> Iterator[str]:
         if not trusted:
@@ -28,6 +31,8 @@ class LocalRuntime:
             "--strictPort",
         ]
         env = {k: os.environ[k] for k in ("PATH", "HOME", "TMPDIR") if k in os.environ}
+        if self.keyboard_only:
+            env["VITE_ORBIT_KEYBOARD"] = "1"
         with log.open("w") as stream:
             process = subprocess.Popen(
                 command,

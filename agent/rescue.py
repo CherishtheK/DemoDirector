@@ -2,7 +2,7 @@
 
 import re
 from difflib import SequenceMatcher
-from models import Scene, Take
+from models import Scene, Take, Action, Target
 
 
 def repair(scene: Scene, failure: Take) -> Scene | None:
@@ -12,6 +12,22 @@ def repair(scene: Scene, failure: Take) -> Scene | None:
     target = scene.actions[index].target
     if not target or target.by not in ("button", "label", "heading", "link"):
         return None
+    # Orbit offers a documented keyboard shortcut. Only try it when the live
+    # accessibility tree confirms this exact form and its disabled button.
+    if (
+        scene.actions[index].kind == "click"
+        and index > 0
+        and target == Target(by="button", name="Add task")
+        and scene.actions[index - 1].kind == "fill"
+        and scene.actions[index - 1].target == Target(by="label", name="Task name")
+        and 'button "Add task" [disabled]' in failure.snapshot
+        and "Press Enter to add a task" in failure.snapshot
+    ):
+        proposal = scene.model_copy(deep=True)
+        proposal.actions[index] = Action(
+            kind="press", target=proposal.actions[index - 1].target, value="Enter"
+        )
+        return proposal
     role = "textbox" if target.by == "label" else target.by
     names = re.findall(rf'(?m)^\s*- {role} "([^"]+)"', failure.snapshot)
     ranked = sorted(

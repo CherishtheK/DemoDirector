@@ -1,4 +1,66 @@
 # DemoDirector
+
+## Repository studio · Track 7
+
+[Live demo transcript](docs/DEMO_TRANSCRIPT.md) · [Decision and evidence](docs/CONTROL.md)
+
+**Playback** shows a saved export. **Record v1** and **Record v2** launch a new browser run. **Inspect live graph** reads the selected workspace from Cognee and visualizes the verified tour and investor review. Green represents tour relationships and amber represents review relationships. Use **Sources used by saved v2** to inspect historical evidence when a later rehearsal has replaced the latest v1. **New demo workspace** creates a clean workspace without deleting previous runs.
+
+Record a developer demo across two real Git releases of Pocket. The recording engine launches Vite, explores approved controls in Chromium, recalls the previous verified tour and investor review from Cognee, and binds the plan to the current UI. Read the [submission summary](docs/SUBMISSION.md), [demo guide](docs/POCKET.md) and [control evidence](docs/CONTROL.md).
+
+Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, OpenSSL 3 and Git. The prepared repository is generated locally. Never run an unknown checkout on the host.
+
+```sh
+python3.12 -m venv .venv-memory
+source .venv-memory/bin/activate
+pip install -r requirements-memory.txt
+playwright install chromium
+cp -n .env.example .env
+# Fill in LLM_API_KEY privately. Only use synthetic data.
+python prepare_pocket.py  # once, when outputs/prepared/pocket does not exist
+npm ci --prefix outputs/prepared/pocket --ignore-scripts
+python -m streamlit run repo_studio.py --server.address 127.0.0.1 --server.port 8503
+```
+
+Record v1 in workspace juniper. Save the sample review, start a fresh session and record v2 in juniper. Record v2 in the unused control workspace with the same brief to populate the separate matched view. For an entirely new demonstration, use a new workspace for both releases. The lower control panel is limited to juniper and control.
+
+The source restriction, data-demo-safe controls and matching by stable heading are deliberate constraints for this prepared demo. Never expose the studio publicly. The provider receives sample project text, browser content and feedback. API charges apply.
+
+## Earlier Orbit studio
+
+Rehearse and record a trusted Orbit project, learn a verified keyboard shortcut, and remember an investor review across restarts. See the [submission summary and demo script](docs/ORBIT.md).
+
+Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, and OpenSSL 3 for Ladybug. Run from the repository root.
+
+```sh
+python3.12 -m venv .venv-memory
+source .venv-memory/bin/activate
+pip install -r requirements-memory.txt
+playwright install chromium
+npm ci --prefix examples/demo_target
+cp -n .env.example .env
+# Set LLM_API_KEY privately in .env before continuing.
+python decision.py load
+python -m streamlit run studio.py --server.address 127.0.0.1 --server.port 8502
+```
+
+Open http://127.0.0.1:8502. Choose a fresh workspace for a cold start. Click Generate demo, save feedback, restart, select the same workspace and record again. The two graph datasets are created from the verified run and submitted feedback. The optional decision dataset uses only data/decision.md. Cognee persists in this environment by default. Keep the same virtual environment between runs. Use sample data only. Model calls send the review and compact recovery note to OpenAI and incur API fees. No raw terminal session is required.
+
+For a command-line replay, use the first run's folder name for RUN_ID.
+
+```sh
+python memory_demo.py run --project stage --trust-local
+python memory_demo.py feedback --project stage --run-id RUN_ID < data/investor-feedback.md
+python memory_demo.py run --project stage --trust-local
+python decision.py ask
+python -m pytest -q
+# Optional real API and recording test after the stage workspace has both sample sources
+ORBIT_LIVE=1 python -m pytest -q tests/test_studio.py
+```
+
+The memory demo is scoped to Orbit's keyboard fixture. Independent processes avoid carrying chat history or in-memory state across attempts. The deployed environment must support the configured models and local database. For fresh installs with a separate virtual environment the usual activation command above applies.
+
+## Original recording engine
 Local demo production for trusted Vite + React projects on macOS/Linux. Use Python 3.11+, Node 20.19+ and FFmpeg with ffprobe and libx264 on PATH.
 
 ```sh
