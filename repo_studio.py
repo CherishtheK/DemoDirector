@@ -26,7 +26,7 @@ radial-gradient(circle at 89% 160%,#255346 36%,transparent 36.2%),#153a34;color:
 .hero b{font-size:12px;letter-spacing:2.4px;color:#c8f593}
 [data-testid=stMetricValue]{font-size:1.45rem}
 </style><div class="hero"><b>DEMODIRECTOR　/　STORY STUDIO</b>
-<h1>Find the story in your code.</h1>Turn a real development decision into a pitch. Review every line, then record the product in action.</div>""",
+<h1>Find the story in your code.</h1>Entire history　 →　 Cognee memory　 →　 Pitch & recording brief　 →　 One video　 →　 Viewer feedback</div>""",
     unsafe_allow_html=True,
 )
 
@@ -138,15 +138,8 @@ if "shot" in st.query_params:
         show_story(STORIES / key, preview=True)
     st.stop()
 
-if (
-    st.radio(
-        "Studio",
-        ["Story studio", "Record a release"],
-        horizontal=True,
-        label_visibility="collapsed",
-    )
-    == "Story studio"
-):
+# The legacy fixture operator is kept for capture_studio.py regression runs.
+if st.query_params.get("fixture") != "pocket":
     show_story()
     st.stop()
 

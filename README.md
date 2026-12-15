@@ -8,7 +8,7 @@ DemoDirector finds the product story in the decisions developers made along the 
 
 [Run Story studio](docs/STORY.md) · [Project summary](docs/SUBMISSION.md) · [Presenter notes](docs/DEMO_TRANSCRIPT.md)
 
-**Record a release** opens the optional Pocket workspace for browser recordings, reviews and the live memory graph. The prepared example supports two real Git releases. Only trusted sample code runs locally.
+Story studio shows one video and a feedback form. The next pitch draws on the latest three verified viewer notes from Cognee. Approve the script and choose which scene gets two extra seconds. A fresh recording runs Pocket v2 once.
 
 Install Google Chrome and use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, OpenSSL 3 and Git. The prepared repository is generated locally. Never run an unknown checkout on the host.
 
@@ -25,7 +25,7 @@ npm ci --prefix outputs/prepared/pocket --ignore-scripts
 python -m streamlit run repo_studio.py --server.address 127.0.0.1 --server.port 8503
 ```
 
-Start in Story studio and review the full script. For the optional control experiment, select Record a release and record v1 in workspace juniper. Save the sample review, start a fresh session and record v2 in juniper. Record v2 in the unused control workspace with the same brief to populate the separate matched view. For an entirely new demonstration, use a new workspace for both releases. The lower control panel is limited to juniper and control.
+Use **Draft full pitch → Recording brief → Approve & generate video → Save feedback to Cognee**. Reopen the studio and draft again to see the remembered notes. The old two-release fixture at `/?fixture=pocket` is only for the optional [control experiment](docs/CONTROL.md).
 
 The source restriction, data-demo-safe controls and matching by stable heading are deliberate constraints for this prepared demo. Never expose the studio publicly. The provider receives sample project text, browser content and feedback. API charges apply.
 

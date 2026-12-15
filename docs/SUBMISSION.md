@@ -6,7 +6,7 @@ Developers often have a working feature and a list of commits, but no clear way 
 
 ## What the judges can try
 
-Start a fresh browser session. In **Story studio**, enter “Show how a team can recover a report after a button is renamed.” Click **Draft full pitch**. The app queries Cognee, selects the real incident and writes a complete nine-scene pitch before recording. Open **Open the Entire evidence**, then review the transcript. Try a second brief about tracing the correct review after another rehearsal. The editor can select a different incident and show the memory graph in place of the report.
+Start a fresh browser session. In **Story studio**, enter “Show how a team can recover a report after a button is renamed.” Click **Draft full pitch**. The app queries Cognee, selects the real incident and writes a complete nine-scene pitch before recording. Open **Open the Entire evidence**, then review the transcript. Try a second brief about tracing the correct review after another rehearsal. The editor can select a different incident and show the source evidence in place of the report.
 
 ## Memory and the decision behind the demo
 
@@ -22,8 +22,8 @@ entire checkpoint explain 01M9XK9KFD1YSQJSGK2NZ2KJ7M
 
 ## Execution and bonuses
 
-Two more Cognee datasets, `pocket_<workspace>_tour` and `pocket_<workspace>_review`, hold verified navigation and a sample review. A new recording process retrieves both, checks that the run IDs match, explores the release, plans actions, rehearses and records them. The prepared sample opens Insights and then Budgets. See the [same-release control](CONTROL.md) for the extra experiment.
+After playback, save a viewer note such as “Give the pitch more screen time.” DemoDirector writes the note and source video ID to `demodirector_story_feedback` and verifies the write through Cognee. A fresh draft retrieves the last three notes, with the newest taking priority. The user can inspect the sources, edit the script, and override which scene gets two more seconds. Only one video is needed.
 
-Visible memory, feedback-driven learning, real browser actions and an explanation of the app’s own development are demonstrated. The prototype reuses a pre-event recording MVP. It runs locally with the prepared Pocket repository and reviewed excerpts. It does not execute arbitrary repositories. Fresh capture requires Chrome, credentials and local dependencies. Saved footage can be reused during a short pitch.
+The prepared Pocket v2 release runs locally in Chrome. The agent discovers controls, checks destinations, rehearses both actions and records them. The prototype reuses a pre-event recording MVP and supports a prepared sample repository. See the [same-release control](CONTROL.md) for a separate experiment.
 
 [Public source](https://github.com/CherishtheK/DemoDirector) · [Run instructions](STORY.md) · [Presenter notes](DEMO_TRANSCRIPT.md)
