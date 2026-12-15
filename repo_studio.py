@@ -9,6 +9,7 @@ import streamlit as st
 from config import BASE
 from prepare_pocket import ROOT, git
 from pocket import BRIEF, REVIEW, OUT
+from control_pair import matched_pair
 
 st.set_page_config(page_title="DemoDirector · Releases", page_icon="🎬", layout="wide")
 st.markdown(
@@ -229,3 +230,43 @@ with right:
         st.caption(
             "Use v2 after saving a review. The new process retrieves the tour and feedback from Cognee."
         )
+
+    if workspace in ("juniper", "control"):
+        st.divider()
+        st.subheader("v2 with and without memory")
+        pair = matched_pair(OUT)
+        if pair is None:
+            st.info(
+                "No valid completed v2 pair exists in the juniper and control sample workspaces."
+            )
+        else:
+            remembered, control = pair
+            memory_info = read(remembered, "discovery")
+            st.caption(
+                f"Pocket v2 · `{memory_info['sha'][:10]}` · " f"{memory_info['brief']}"
+            )
+            for column, label, folder in zip(
+                st.columns(2),
+                ("Tour and review memories · juniper", "Zero sources · control"),
+                pair,
+            ):
+                with column:
+                    board = read(folder, "storyboard")
+                    info = read(folder, "discovery")
+                    st.markdown(f"**{label}** · run `{folder.name}`")
+                    st.caption(
+                        f"Recorded sources · {', '.join(info['sources']) or 'none'}"
+                    )
+                    st.video(str(folder / "demo_final.mp4"))
+                    st.markdown("Recorded actions")
+                    for scene in board["scenes"]:
+                        for action in scene["actions"]:
+                            target = action["target"]
+                            st.write(
+                                f"{scene['title']} · {action['kind']} "
+                                f"{target['by']} {target['name']}"
+                            )
+            st.caption(
+                "Both recordings use the same release and brief. "
+                "Model output may also vary between runs."
+            )
