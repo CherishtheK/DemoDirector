@@ -19,6 +19,7 @@ class Camera:
             viewport={"width": 1440, "height": 1000}, color_scheme="light"
         )
         self.p.goto("http://127.0.0.1:8503")
+        self.txt("Record a release").click()
         self.txt("Inspect live graph").wait_for(timeout=30000)
         self.p.wait_for_timeout(800)
 

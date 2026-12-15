@@ -1,16 +1,16 @@
 # DemoDirector
 
-## Repository studio · Track 7
+## Story studio · Track 7 · Open Innovation
 
-**[Story studio](docs/STORY.md)** turns a real development setback into an editable product walkthrough. Write a viewer brief, trace the opening to an Entire passage retrieved from Cognee and export a captioned video of the product in use. See the guide for the one-time Chrome capture setup.
+A button disappeared. The demo broke. The feature still worked.
 
-[Live demo transcript](docs/DEMO_TRANSCRIPT.md) · [Decision and evidence](docs/CONTROL.md)
+DemoDirector finds the product story in the decisions developers made along the way. **Draft full pitch** retrieves reviewed Entire history from Cognee and writes a full editable transcript. Review it before recording. The approved words become the subtitles of a product walkthrough.
 
-**Playback** shows a saved export. **Record v1** and **Record v2** launch a new browser run. **Inspect live graph** reads the selected workspace from Cognee and visualizes the verified tour and investor review. Green represents tour relationships and amber represents review relationships. Use **Sources used by saved v2** to inspect historical evidence when a later rehearsal has replaced the latest v1. **New demo workspace** creates a clean workspace without deleting previous runs.
+[Run Story studio](docs/STORY.md) · [Project summary](docs/SUBMISSION.md) · [Presenter notes](docs/DEMO_TRANSCRIPT.md)
 
-Record a developer demo across two real Git releases of Pocket. The recording engine launches Vite, explores approved controls in Chromium, recalls the previous verified tour and investor review from Cognee, and binds the plan to the current UI. Read the [submission summary](docs/SUBMISSION.md), [demo guide](docs/POCKET.md) and [control evidence](docs/CONTROL.md).
+**Record a release** opens the optional Pocket workspace for browser recordings, reviews and the live memory graph. The prepared example supports two real Git releases. Only trusted sample code runs locally.
 
-Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, OpenSSL 3 and Git. The prepared repository is generated locally. Never run an unknown checkout on the host.
+Install Google Chrome and use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, OpenSSL 3 and Git. The prepared repository is generated locally. Never run an unknown checkout on the host.
 
 ```sh
 python3.12 -m venv .venv-memory
@@ -25,7 +25,7 @@ npm ci --prefix outputs/prepared/pocket --ignore-scripts
 python -m streamlit run repo_studio.py --server.address 127.0.0.1 --server.port 8503
 ```
 
-Record v1 in workspace juniper. Save the sample review, start a fresh session and record v2 in juniper. Record v2 in the unused control workspace with the same brief to populate the separate matched view. For an entirely new demonstration, use a new workspace for both releases. The lower control panel is limited to juniper and control.
+Start in Story studio and review the full script. For the optional control experiment, select Record a release and record v1 in workspace juniper. Save the sample review, start a fresh session and record v2 in juniper. Record v2 in the unused control workspace with the same brief to populate the separate matched view. For an entirely new demonstration, use a new workspace for both releases. The lower control panel is limited to juniper and control.
 
 The source restriction, data-demo-safe controls and matching by stable heading are deliberate constraints for this prepared demo. Never expose the studio publicly. The provider receives sample project text, browser content and feedback. API charges apply.
 
@@ -33,7 +33,7 @@ The source restriction, data-demo-safe controls and matching by stable heading a
 
 Rehearse and record a trusted Orbit project, learn a verified keyboard shortcut, and remember an investor review across restarts. See the [submission summary and demo script](docs/ORBIT.md).
 
-Use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, and OpenSSL 3 for Ladybug. Run from the repository root.
+Install Google Chrome and use Python 3.12, Node 20.19+, FFmpeg with libx264, ffprobe, and OpenSSL 3 for Ladybug. Run from the repository root.
 
 ```sh
 python3.12 -m venv .venv-memory

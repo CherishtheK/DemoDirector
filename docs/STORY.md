@@ -1,28 +1,20 @@
-# From a broken click to a product demo
+# Story studio
 
-A release changes a button name. The reviewer still wants the report behind it. Can DemoDirector keep that request when it records the next release?
+Start with the [README setup](../README.md). Index the three reviewed development excerpts once with `python story_memory.py load`. Check them with `python story_memory.py check`. A machine with the original Entire refs and Git commits can also run `python story_memory.py verify`.
 
-The studio uses the developer’s real browser observation as a story lead. Open **Story studio**, describe who will watch and what matters to them, and click **Find a story**. A new draft retrieves three reviewed Entire records from Cognee. The editor picks the relevant friction, cites the matching passage, and proposes the opening, the scene that demonstrates the feature, and a closing caption. Inspect the source or edit the captions before rendering.
+1. Open http://127.0.0.1:8503. Enter an audience and goal, then click **Draft full pitch**. Each draft retrieves the reviewed Entire excerpts through Cognee. This step needs no video files.
+2. Read the original incident and the entire pitch side by side. Each of the nine lines becomes one subtitle. Keep at least two words and at most 145 characters per line. Blank lines are optional. Edit the transcript, save it or download the text before recording.
+3. Open the shot list. For a new capture select **Capture new Pocket footage in Chrome** and approve the pitch. A new workspace runs the local Pocket fixture with paid model calls. It rehearses and records both releases and checks the tour and review IDs. Keep Streamlit running on port 8503 throughout.
+4. With verified takes available you may reuse them for a faster export. The renderer still captures the reviewed Story studio page in Chrome. It uses the approved transcript verbatim as the English captions. Download the silent MP4, SRT and script with source notes.
+5. **Record a release** is the secondary workspace for manual recording, feedback and graph inspection. A newly recorded take is a different action from playing an earlier video.
 
-For the renamed control, the proof is the new Insights button opening Spending by category. For a brief about finding the original review after another rehearsal, the proof is the workspace’s saved tour and matching review in the graph. Only the product workflow appears in the film. The experiment remains available separately under **Recorded control experiment**.
-
-## Run locally
-
-Use the README environment, Chrome, FFmpeg with libx264, and Arial or DejaVu Sans. Start the studio on port 8503. Run the following in another terminal from the repository root.
-
-```sh
-# Optional, with the original Git history and Entire checkpoint refs
-python story_memory.py verify
-# Build the reviewed Cognee dataset once
-python story_memory.py load
-# Once per new set of source takes, using sample API calls and a fresh workspace
-python capture_studio.py --record-pocket
-```
-
-**Find a story** uses the saved takes. **Render product demo** captures the current storyboard and edits the actual studio interactions and verified Pocket footage into a subtitled MP4. It also produces an SRT and a script with source notes. No voice service is called. For a CLI render with the studio running:
+## CLI
 
 ```sh
-python product_story.py --brief "Show how a saved review survives a renamed button." --render
+python product_story.py --brief "Show developers how a missing button revealed a better way to find a feature."
+# Read outputs/stories/<ID>/pitch.txt before approving the recording.
+python product_story.py --draft <ID> --render --fresh
+# Omit --fresh to use existing verified Pocket takes.
 ```
 
-The prepared walkthrough expects Pocket’s Spending report to be reachable via Insights, followed by Budgets. Checks reject other outcomes and mismatched source IDs. Playback duration and editing compress processing time. Each draft stays under `outputs/stories`. Repository history is curated from DemoDirector’s own checkpoints. No actual customer complaint is inferred from the sample review. The model sees the reviewed excerpts and sample evidence. Review generated captions before sharing.
+Replace `<ID>` with the emitted story ID. The renderer uses Chrome, FFmpeg, ffprobe and Arial or DejaVu fonts. The current workflow is a prepared DemoDirector case study, with two supported story angles and a validated Pocket recording sequence. The model writes all nine lines from source evidence. The user reviews those lines before recording. The editor selects footage from a fixed set of scene types. Real capture and analysis waits are shortened in the film. A changed heading or a different sample tour can fail the evidence checks.

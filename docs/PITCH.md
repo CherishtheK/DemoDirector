@@ -1,13 +1,13 @@
-# 90-second demo
+# DemoDirector · 60-second pitch
 
-Every time we ship a feature, someone has to rebuild the product demo. A screen recorder captures pixels. It forgets what the last reviewer asked for.
+A button disappeared. Our demo broke. The feature still worked.
 
-Here is Pocket, a prepared Git repository with two releases. I give DemoDirector one brief. It starts the local app, explores approved navigation in Chromium and verifies the destination of every click before exporting the video.
+That failed browser test is the most interesting thing about this release. But you won’t find it by looking at the finished dashboard. You’ll find it in the development conversation that led to the fix.
 
-In the first tour we showed transactions and then the spending report. The investor said, “Lead with the second scene. Drop the first. Show me something new.” Notice that the review never names the feature.
+DemoDirector turns that history into a product story. Entire captures the decision. Cognee brings it back when I describe my audience. I get a full pitch, right next to the evidence that inspired it. I can edit every line before I record.
 
-Now we start fresh. The old report button has disappeared. DemoDirector queries Cognee for the verified tour and the review. It recognizes the destination, finds its new button, Insights, and follows it with the new Budgets page.
+Now let’s see whether the story holds up. I select Pocket, a spending dashboard. DemoDirector launches it, explores the controls and checks where they lead.
 
-How much of that change came from the new release? Here is the same v2 commit with the same brief and no history. It opens Transactions and Insights. With memory it opens Insights and Budgets.
+Watch Insights. There’s the same spending report that our old click couldn’t reach.
 
-Our key development decision was to hold the release constant when we tested memory. We captured that change in Entire. You can inspect the implementation, the tests and the evidence behind the decision.
+I leave with a captioned MP4, the script, and the exact decision behind it. That’s how a failed test becomes a product demo.

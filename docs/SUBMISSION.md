@@ -1,33 +1,29 @@
-# DemoDirector · Track 7 — Open Innovation
+# DemoDirector · Track 7 · Open Innovation
 
-**From code to a verified demo that remembers the last review.**
+**Turn the moment a test failed into the opening of your product demo.**
 
-Developers redo product tours after each release. The UI changes and earlier audience feedback is easy to lose. DemoDirector starts a reviewed local Git release, discovers opt-in read-only navigation, plans two scenes, rehearses the clicks, checks destination headings and records a captioned MP4. Unknown repositories are deferred until an isolated runtime is available.
+Developers often have a working feature and a list of commits, but no clear way to show why a change matters. DemoDirector looks for the test, constraint or decision that makes a feature worth showing. A developer describes the audience, reviews the full pitch, edits it and approves the recording. The output is a verified product walkthrough, an English subtitle file and a script linked to the source decision.
 
-## Evidence
+## What the judges can try
 
-The prepared Pocket expense dashboard has two versions. The developer gives both the same brief. An investor asks to lead with the previously shown second feature, drop the first and show a new feature. The review never names a button.
+Start a fresh browser session. In **Story studio**, enter “Show how a team can recover a report after a button is renamed.” Click **Draft full pitch**. The app queries Cognee, selects the real incident and writes a complete nine-scene pitch before recording. Open **Open the Entire evidence**, then review the transcript. Try a second brief about tracing the correct review after another rehearsal. The editor can select a different incident and show the memory graph in place of the report.
 
-| Run | Browser actions | Checks |
-|---|---|---|
-| v1 · baseline | Transactions → Spending report | 4/4 |
-| v2 · no memory | Transactions → Insights | 4/4 |
-| v2 · remembered review | Insights → Budgets | 4/4 |
+## Memory and the decision behind the demo
 
-The Spending report control no longer exists in v2. The agent identifies the same feature by its verified destination heading and binds the current Insights button. Each run launches the actual Git snapshot and exports a 16-second silent video. The v2 recordings use an identical Git SHA and brief. Model wording may vary. These observations cover one prepared repo.
+Entire linked coding-agent sessions to commits. Three reviewed development records are indexed in Cognee under `demo_story_evidence`. A new pitch requires a live Cognee search and exact source matches. The selected incident drives the opening, the wording and the proof scene. The approved lines become the exported subtitles.
 
-## How memory affects execution
+Our original test looked for “Spending report” in Pocket v2 and found zero matching buttons. The feature was still there. We changed the agent to recognize the destination by its verified “Spending by category” heading. Playwright now finds and clicks the current “Insights” button.
 
-The two sources are the completed v1 tour in `pocket_juniper_tour` and the separate human review in `pocket_juniper_review`. Each run starts a new Python process. Cognee graph search finds relevant nodes. We check the original indexed chunks to preserve exact labels and reject stale reviews with a different tour ID. Both sources matched their graph nodes in the recorded example. The director receives the prior scene mapping and the review. It can pick only current observed destinations. With no feedback, the default uses the first two discovered views. Prior video artifacts are used for comparison only.
-
-## Entire decision
-
-The pre-event recording MVP was reused. Entire tracked a fresh English Codex session for the paired v2 comparison. Our initial comparison changed both the release and the feedback. We added a control holding the release and brief constant, with tests to check that unmatched runs are rejected. Inspect [the decision](CONTROL.md) and checkpoint **01M9XKJ8WGPQYD8MSRMVB84BFF** linked to commit **339f20c**.
+**Checkpoint highlight** · `01M9XK9KFD1YSQJSGK2NZ2KJ7M` · [commit 7bcdb26](https://github.com/CherishtheK/DemoDirector/commit/7bcdb26)
 
 ```sh
-entire checkpoint explain 01M9XKJ8WGPQYD8MSRMVB84BFF
+entire checkpoint explain 01M9XK9KFD1YSQJSGK2NZ2KJ7M
 ```
 
-[Story studio](STORY.md) uses three reviewed Entire checkpoints stored in `demo_story_evidence`. A free-form audience brief guides selection. The studio extracts a developer pain point, cites the original observation, and ties it to a specific scene and editable captions. The self-demo uses real Chrome interactions and Pocket exports. The live memory graph remains available separately.
+## Execution and bonuses
 
-The prototype runs locally. Source repository [CherishtheK/DemoDirector](https://github.com/CherishtheK/DemoDirector). Demonstrated bonuses include feedback-driven memory, real browser actions and a live Cognee graph with source-level inspection. See [the demo transcript](DEMO_TRANSCRIPT.md) and [90-second pitch](PITCH.md).
+Two more Cognee datasets, `pocket_<workspace>_tour` and `pocket_<workspace>_review`, hold verified navigation and a sample review. A new recording process retrieves both, checks that the run IDs match, explores the release, plans actions, rehearses and records them. The prepared sample opens Insights and then Budgets. See the [same-release control](CONTROL.md) for the extra experiment.
+
+Visible memory, feedback-driven learning, real browser actions and an explanation of the app’s own development are demonstrated. The prototype reuses a pre-event recording MVP. It runs locally with the prepared Pocket repository and reviewed excerpts. It does not execute arbitrary repositories. Fresh capture requires Chrome, credentials and local dependencies. Saved footage can be reused during a short pitch.
+
+[Public source](https://github.com/CherishtheK/DemoDirector) · [Run instructions](STORY.md) · [Presenter notes](DEMO_TRANSCRIPT.md)

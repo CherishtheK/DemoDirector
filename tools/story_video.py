@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 from capture_studio import Camera
-from product_story import OUT, TAKES, get_story
+from product_story import OUT, TAKES
 
 LIME = "#C7F79D"
 WHITE = "#F8FAFA"
@@ -67,25 +67,14 @@ DETAIL = {
         "Two verified scenes.",
         (400, 712, 96, 278),
     ),
-    "review": (
-        "Keep the feedback",
-        "Lead with the",
-        "second scene.",
-        (406, 456, 90, 378),
-    ),
-    "release": ("Fresh session", "Same workspace.", "New release.", (408, 550, 92, 60)),
-    "recall": (
-        "Recall and plan",
-        "The review travels",
-        "with the project.",
-        (404, 598, 92, 392),
-    ),
 }
 CROPS = {
     "source": (1230, 938, 104, 44),
-    "outline": (1240, 732, 100, 208),
+    "outline": (1240, 924, 100, 42),
+    "history": (500, 604, 84, 76),
+    "draft": (790, 646, 550, 68),
     "evidence": (850, 798, 478, 60),
-    "edit": (1240, 590, 100, 318),
+    "edit": (796, 698, 548, 72),
     "insights": (1280, 638, 0, 0),
     "budgets": (1280, 638, 0, 0),
 }
@@ -112,7 +101,7 @@ def frame(path, shot, index, total):
     else:
         crop = CROPS[key]
         x = 960
-    if key in ("record", "review", "recall"):
+    if key == "record":
         text(d, 1430, 31, "WAIT SHORTENED", 20, "#AECBBF")
     words = caption.split()
     if len(caption) > 83:
@@ -147,40 +136,30 @@ def capture_editor(folder, tmp):
                 viewport={"width": 1440, "height": 1000}, color_scheme="light"
             )
             p.goto("http://127.0.0.1:8503/?shot=" + folder.name)
-            cam.txt("Edit the captions").wait_for(timeout=20000)
+            p.get_by_label("Full pitch transcript", exact=True).wait_for(timeout=20000)
             p.wait_for_timeout(750)
             cam.film("outline")
-            cam.focus("Edit the captions", 110)
-            box = p.get_by_label("01   Start with a repository", exact=True)
-            line = box.input_value()
-            box.fill("")
+            p.get_by_text("The discovery", exact=False).first.evaluate(
+                "(e)=>e.closest('[data-testid=stMain]').scrollBy({top:e.getBoundingClientRect().top-98,behavior:'instant'})"
+            )
+            p.wait_for_timeout(500)
+            box = p.get_by_label("Full pitch transcript", exact=True)
+            cam.film("history")
+            cam.film("draft", lambda: box.focus())
 
-            def type_caption():
+            def highlight():
                 box.evaluate(
-                    """(el,text) => {
-                    let i=0;
-                    const set=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
-                    const timer=setInterval(()=>{
-                        i+=2;
-                        set.call(el,text.slice(0,i));
-                        el.dispatchEvent(new Event('input',{bubbles:true}));
-                        if(i>=text.length)clearInterval(timer)
-                    },45)
-                }""",
-                    line,
+                    "(el)=>{el.focus();el.setSelectionRange(0,el.value.indexOf('\\n'));}"
                 )
 
-            cam.film("edit", type_caption, seconds=3.2)
-            if box.input_value() != line:
-                raise ValueError("Caption preview incomplete")
+            cam.film("edit", highlight)
         finally:
             browser.close()
 
 
-def render(folder):
-    story = get_story(folder)
-    takes = TAKES / story["facts"]["take"]
-    v2 = OUT / story["facts"]["runs"]["v2"] / "demo_final.mp4"
+def render(folder, story, facts):
+    takes = TAKES / facts["take"]
+    v2 = OUT / facts["runs"]["v2"] / "demo_final.mp4"
     with tempfile.TemporaryDirectory(dir=folder) as name:
         tmp = Path(name)
         capture_editor(folder, tmp)
@@ -192,7 +171,7 @@ def render(folder):
             frames = math.ceil(
                 max(4.0, min(8, len(caption.split()) / 2.85 + 0.85)) * 25
             )
-            if key == "outline":
+            if key == "draft":
                 frames = max(frames, 190)
             sec = frames / 25
             start = 0
@@ -201,7 +180,9 @@ def render(folder):
                 start = 2 if key == "insights" else 8
                 span = 5.92
             else:
-                video = (tmp if key in ("outline", "edit") else takes) / (key + ".mp4")
+                video = (
+                    tmp if key in ("outline", "history", "draft", "edit") else takes
+                ) / (key + ".mp4")
                 span = duration(video)
             (w, h, x, y), center = frame(tmp / "card.png", shot, i, len(story["shots"]))
             part = tmp / f"{i}.mp4"

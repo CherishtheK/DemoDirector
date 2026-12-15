@@ -1,61 +1,35 @@
-# DemoDirector · Speaker notes
+# DemoDirector · Live pitch
 
-**Open http://127.0.0.1:8503.** The page initially displays previously exported videos. Pressing Play replays a file. Pressing **Record v1** or **Record v2** starts a new browser workflow. **Inspect live graph** reads Cognee on this machine. It does not produce a new recording or call a language model.
+## Before the presentation
 
-## Recommended stage plan
-
-Before the pitch, click **New demo workspace** and copy the name. Select **v1**, keep the default brief and tick **Allow Pocket and API calls**. Click **Record v1**. Once the run finishes, check the two scene names, then click **Remember review** with the sample feedback. Wait for confirmation. Close the tab. Keep the server running. Open a new private browser window at the same URL for the presentation. The fresh session is the cross-session proof.
-
-Avoid using the shared juniper workspace for a fresh baseline. Its latest v1 may differ from the tour behind its saved v2. Use a separate workspace for each rehearsal.
-
-## Talk track · about 90 seconds plus processing time
-
-**1 · Show the prepared repository and enter the workspace name.**
-
-> Every time we ship a new release, someone has to redo the product demo. Our tool remembers what the audience liked, even when the developer changes the interface.
->
-> This is Pocket, a small React app with two real Git releases. I recorded version one before this presentation. Let me show you what the agent learned.
-
-**2 · Select v2. Check Allow Pocket and API calls. Click Record v2.**
-
-> This is a fresh session. I’m giving the agent the exact same brief. I haven’t repeated any feedback. You can see it retrieving the last verified tour and the investor’s review from Cognee.
-
-**3 · Point to live progress. While it runs, explain what the audience is seeing.**
-
-> The reviewer said, “Start with the second scene from our previous demo. Drop its first scene. Then show a new feature.” They never named the feature. The agent needs the first tour to understand what “second” means.
->
-> DemoDirector starts the selected Git release locally, opens Chromium and explores navigation the developer marked safe. The old Spending report button is gone. The new Insights button opens the same Spending by category page. The agent can recognize the destination and use the new control.
-
-**4 · When the run finishes, click Inspect live graph. Point to both sources.**
-
-> The green graph is the tour that passed browser verification. The amber graph comes from the investor review. These relationships are read directly from Cognee. The source panels show the exact text behind them.
->
-> The developer supplied no action script. The model chooses two observed views and writes the copy. Playwright checks the destination of each click during rehearsal and recording, and FFmpeg adds cards and captions.
-
-**5 · Play the new v2 export and show the run ID.**
-
-> Here’s the MP4 we just generated. It opens on Insights and follows with the new Budgets page. That is how the previous review changed this release’s demo.
-
-Check the actual recordings before making that last claim. If the generated order differs, describe the observed result. Never present a failed run as a successful one.
-
-**6 · Open Story studio. Show the source, opening and captioned scene.**
-
-> A developer found that the old report button no longer existed. That’s a better opening than a list of features. A reviewer asked for the report, so can we still show it? Watch the agent reach the same destination through Insights.
-
-**7 · Play the product demo. Open the source if asked.**
-
-> The line on screen came from an actual browser test preserved in Entire. You can change the brief, edit the captions, or follow the claim back to its source.
+Open the local studio. In a terminal, have the command below ready. Have the captioned MP4 available for playback while the browser is working.
 
 ```sh
 entire checkpoint explain 01M9XK9KFD1YSQJSGK2NZ2KJ7M
 ```
 
-For a separate experiment, expand **Recorded control experiment** under juniper. The decision to hold the release and brief constant is in checkpoint `01M9XKJ8WGPQYD8MSRMVB84BFF`.
+## Open a fresh private browser window
 
-## If there is no time for generation
+Go to http://127.0.0.1:8503 and click **Draft full pitch** with the failed-browser-test brief. A previously saved pitch is visible until the new draft is ready. Point out the live search.
 
-Start with **juniper → Inspect live graph → Sources used by saved v2**. Point to the original tour, the review and the source run ID. Scroll to the matched v2 comparison. Play the two actual saved exports or the 16-second side-by-side video. Say, “These recordings were produced earlier. I’m querying their memory live.” Playback alone does not demonstrate cross-session action. If time permits, record v2 in the separate workspace prepared above.
+> A button disappeared. Our demo broke. The feature still worked.
+>
+> If all I showed you was the final repository, you’d see a dashboard with an Insights button. You'd miss the moment that made this feature worth demonstrating.
+>
+> That’s why we built DemoDirector. It helps developers find the story behind their code and then record the product proving it.
 
-## If a judge asks for the entire workflow live
+## Show the memory and open the checkpoint
 
-Create a blank workspace, record v1, save the review, then close the tab. In a fresh browser session enter the same workspace, select v2 and record again. The latest tour and matching review are recalled on every run. Fresh workspaces do not display the prepared juniper/control pair. The first release requires local dependencies, OpenAI access and time to build the graph. If a review write fails, retry it before proceeding.
+> This is a fresh session. Cognee just retrieved a decision from our own development history. Here's the original Entire checkpoint. Our browser test found zero matches for the old Spending report button.
+>
+> We tried replaying the old click. What mattered was the page it opened. We taught the agent to verify the destination and discover the new button.
+
+## Read the pitch, then show the product
+
+> On the left is the evidence. On the right is the full pitch it inspired. I can change every word before we record.
+>
+> Now watch what happens. DemoDirector launches Pocket, explores the interface and rehearses the clicks. Insights opens Spending by category. There’s the report we were looking for.
+>
+> The developer gets a captioned video, a script and a link to the decision behind it. That’s a story you can show and a claim you can check.
+
+Use the same reviewed brief when demonstrating this exact outcome. If the agent selects another incident, describe that evidence. Identify saved playback as an earlier recording. If there is time, show **Record a release → Inspect live graph** and the matching feedback as a secondary example.
