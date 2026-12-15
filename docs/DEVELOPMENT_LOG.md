@@ -19,3 +19,9 @@ Streamlit AppTest authorized Orbit, generated a video, and found its preview and
 
 ## Final verification
 An ambiguity test exposed a close runner-up just below the rescue threshold. Added a minimum 0.12 lead over the next candidate and tested refusal to repair ambiguous actions or assertions. Added a renderer guard test for incomplete evidence. The complete suite passed 13 tests in 86.28 seconds. The local Streamlit health endpoint returned ok. Verified the example ZIP integrity and decoded the exported H.264 file. The live model path remains unverified.
+
+## Hackathon · Persistent memory
+
+Before hackathon feature edits we enabled Entire for Codex. The pre-existing IDE thread did not auto-create a checkpoint. We attached the real session to local commits using Entire's session attach workflow. Checkpoint 01M9XHTYJ2MMCZ1V08QE75Y6X1 includes tool calls, the developer-facing progress messages and the decision text. It has no separate new user prompt. Checkpoints remain local for privacy review.
+
+Two clean processes demonstrated a disabled Orbit button, verified Enter recovery and reuse. Our first live model response moved a skipped overview to the end. We added explicit omission handling on both write and read, then verified the corrected order through Streamlit using the already stored feedback. The viewer reports real take counts. A separate Chromium check found both videos and retrieved the technical decision from Cognee. Both MP4s decoded without errors. In the Python 3.12 memory environment, the complete ORBIT_LIVE=1 suite passed 20 tests in 142.94 seconds. No Snyk scan or public checkpoint upload was performed.

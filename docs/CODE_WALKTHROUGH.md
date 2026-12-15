@@ -27,3 +27,11 @@ The editor builds a two-second opener, scenes of five, six and five seconds, and
 - Add a rescue rule using structured evidence in Take. Return None on ambiguity. Test with a decoy control and a zero retry budget.
 - Implement another Renderer such as Remotion and inject it through run. Keep scene timing synchronized with export. A zoom implementation will need verified bounding boxes captured while the element is present.
 - Add UI presets in config.STYLES. To add another local example, use an explicit reviewed project and plan mapping. Avoid a browser-controlled filesystem path.
+
+## Study the competition workflow
+
+1. Compare `build_plan([])` and `build_plan([shortcut, review])` in tests/test_memory.py. The difference is visible in each run's original_plan.json, before the rescue logic can act.
+2. Read memory_demo.execute and Graph.recall. The process reconstructs the plan from the current Cognee results without reading the prior run folder. asyncio.to_thread keeps Playwright's synchronous API separate from the graph event loop.
+3. Read the keyboard branch of agent/rescue.py alongside examples/demo_target/main.jsx. The disabled control and keyboard hint are live application state. Inspect the original failure screenshot.
+4. Compare evidence() and interpret(). One path needs two passing takes. The other converts sample feedback into a constrained scene list. Follow the stored source through Memory.parse next time the process starts.
+5. In studio.py, follow worker events, history and show_take. A past preview is displayed independently from runtime recall. Inspect decision.py for the separate provenance question.

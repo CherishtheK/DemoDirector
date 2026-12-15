@@ -108,7 +108,7 @@ def show_take(folder: Path, title: str):
         )
         a, b, c = st.columns(3)
         a.metric("First submit", first)
-        b.metric("Failed attempts", sum(not t["passed"] for t in attempts))
+        b.metric("Failures", sum(not t["passed"] for t in attempts))
         c.metric("Retries", sum(t["attempt"] > 0 for t in attempts))
         st.video(str(folder / "demo_final.mp4"))
         st.caption(" → ".join(s["title"] for s in original))
@@ -147,9 +147,8 @@ with control:
     st.caption(
         "Keyboard-only test mode. Orbit disables Add task and offers Enter. Each run starts in a clean browser."
     )
-    trust = st.checkbox(
-        "I authorize running local Orbit and saving sample evidence via Cognee and OpenAI."
-    )
+    st.caption("Cognee uses OpenAI to process sample evidence and reviews.")
+    trust = st.checkbox("Allow Orbit and API calls")
     run_now = st.button(
         "Generate demo", type="primary", disabled=not trust, use_container_width=True
     )
@@ -236,3 +235,27 @@ with screen:
                 show_take(runs[0], "First take")
             with right:
                 show_take(runs[-1], "Latest take")
+
+with screen:
+    with st.expander("How was this built? · Entire × Cognee"):
+        if st.button("Why remember the shortcut after a successful retry?"):
+            with st.spinner("Looking up the decision in Cognee…"):
+                result = subprocess.run(
+                    [sys.executable, "decision.py", "ask"],
+                    cwd=BASE,
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                )
+                answers = [
+                    json.loads(line[9:])
+                    for line in result.stdout.splitlines()
+                    if line.startswith("DECISION ")
+                ]
+                if result.returncode or not answers:
+                    st.warning(
+                        "Decision unavailable. Check the memory environment and run python decision.py load."
+                    )
+                else:
+                    st.write(answers[0]["answer"])
+                    st.code(answers[0]["reference"])

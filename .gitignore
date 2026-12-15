@@ -10,3 +10,4 @@ __pycache__/
 .data_storage/
 .system/
 logs/
+.venv-memory/
