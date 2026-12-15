@@ -28,4 +28,6 @@ The pre-event recording MVP was reused. Entire tracked a fresh English Codex ses
 entire checkpoint explain 01M9XKJ8WGPQYD8MSRMVB84BFF
 ```
 
-The prototype runs locally. Source repository [CherishtheK/DemoDirector](https://github.com/CherishtheK/DemoDirector/tree/hackathon/pocket). Demonstrated bonuses include feedback-driven memory, real browser actions and a live Cognee graph with source-level inspection. See [the demo transcript](DEMO_TRANSCRIPT.md) and [90-second pitch](PITCH.md).
+The studio answers three questions about that design decision. It retrieves reviewed excerpts from the checkpoint with Cognee search on `pocket_build_decisions` and shows the source ID. The scene comparison reconstructs the actual edit from the recorded tour, review and verified clicks. The live graph separately shows relationships stored by Cognee.
+
+The prototype runs locally. Source repository [CherishtheK/DemoDirector](https://github.com/CherishtheK/DemoDirector). Demonstrated bonuses include feedback-driven memory, real browser actions and a live Cognee graph with source-level inspection. See [the demo transcript](DEMO_TRANSCRIPT.md) and [90-second pitch](PITCH.md).

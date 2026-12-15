@@ -48,7 +48,7 @@ def memory_panel(workspace, saved):
                 )
         if "graph" not in state:
             st.caption(
-                "Read the selected workspace directly from Cognee. No new recording or model call."
+                "Inspect live graph reads the saved tour and feedback from local Cognee. Refresh to see new links. It does not record video or call a model."
             )
             return
         data = state.graph

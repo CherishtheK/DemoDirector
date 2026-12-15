@@ -1,0 +1,5 @@
+Entire checkpoint 01M9XKJ8WGPQYD8MSRMVB84BFF
+Motivation | Comparing v1 with v2 changes both the release and the memory. We need evidence of what Cognee changes with the release held constant.
+Design | Present two actual completed v2 runs with the same commit SHA and developer brief, one with tour and review memories and one with zero sources.
+Outcome | The tour and review run clicked **Insights → Budgets**; the zero-source control clicked **Transactions → Insights**.
+Caveat | These are observed outcomes, not proof that memory alone caused the difference.

@@ -12,6 +12,7 @@ from prepare_pocket import ROOT, git
 from pocket import BRIEF, REVIEW, OUT
 from control_pair import matched_pair
 from tools.memory_panel import memory_panel
+from tools.build_panel import build_panel, cut_panel
 
 st.set_page_config(page_title="DemoDirector · Releases", page_icon="🎬", layout="wide")
 st.markdown(
@@ -134,7 +135,7 @@ if not (ROOT / "node_modules/vite/bin/vite.js").exists():
 left, right = st.columns([0.31, 0.69], gap="large")
 with left:
     st.subheader("Source")
-    st.text_input("Local Git repository", str(ROOT), disabled=True)
+    st.text_input("Local Git repository", str(ROOT.relative_to(BASE)), disabled=True)
     if "workspace" not in st.session_state:
         st.session_state.workspace = "juniper"
     workspace = st.text_input(
@@ -222,33 +223,14 @@ with right:
         info = read(runs["v2"], "discovery")
         st.subheader("Why this cut changed")
         sources = info["sources"]
-        if "review" in sources:
-            st.text(sources["review"]["text"])
-        else:
-            st.info("This v2 run did not retrieve a matching review.")
         if "tour" in sources:
-            old = json.loads(sources["tour"]["text"])["views"]
-            rows = []
-            for view in info["discovered"]:
-                n = view["previous_scene"]
-                rows.append(
-                    {
-                        "Destination": view["heading"],
-                        "Prior tour": old[n - 1]["button"] if n else "Not shown",
-                        "Current button": view["button"],
-                    }
-                )
-            st.table(rows)
-            st.caption(
-                "Cognee · "
-                + " · ".join(f"{k}: {v}" for k, v in info["routes"].items())
-                + " · source run "
-                + sources["tour"]["run"][:8]
-            )
+            cut_panel(info, read(runs["v2"], "storyboard"))
             if "v1" in runs and sources["tour"]["run"] != runs["v1"].name:
                 st.warning(
                     "The latest v1 recording has changed since this v2 run. Record v2 again to compare."
                 )
+        else:
+            st.info("This run had no prior tour to compare.")
     elif runs:
         st.caption(
             "Use v2 after saving a review. The new process retrieves the tour and feedback from Cognee."
@@ -293,3 +275,5 @@ with right:
                 "Both recordings use the same release and brief. "
                 "Model output may also vary between runs."
             )
+
+    build_panel()
