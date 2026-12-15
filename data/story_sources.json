@@ -1,0 +1,38 @@
+[
+  {
+    "key": "rename",
+    "id": "01M9XK9KFD1YSQJSGK2NZ2KJ7M",
+    "commit": "7bcdb26",
+    "title": "A saved click would break",
+    "benefit": "Keep the requested report in the tour when its button gets a new name.",
+    "quotes": [
+      "The browser test found zero matches for v1’s “Spending report” button in v2.",
+      "Clicking “Insights” reached the same “Spending by category” heading, and v2 also exposed “Monthly budget.”",
+      "I’ll use the verified destination to identify the feature and get its current button from the live page."
+    ]
+  },
+  {
+    "key": "control",
+    "id": "01M9XKJ8WGPQYD8MSRMVB84BFF",
+    "commit": "339f20c",
+    "title": "A fairer comparison",
+    "benefit": "See two different openings on the same release with the same brief.",
+    "quotes": [
+      "Comparing v1 with v2 changes both the release and the memory.",
+      "Present two actual completed v2 runs with the same commit SHA and developer brief, one with tour and review memories and one with zero sources.",
+      "These are observed outcomes, not proof that memory alone caused the difference."
+    ]
+  },
+  {
+    "key": "trace",
+    "id": "01M9XMJWB9TH6XJWPB2892EYRX",
+    "commit": "8bef604",
+    "title": "Which review shaped this video?",
+    "benefit": "Inspect the source of a saved video even after another rehearsal.",
+    "quotes": [
+      "I also found a newer v1 run in `juniper`, so the visible v1 and older v2 may not belong together.",
+      "I’ll label the source run and make the graph distinguish current memory from what a saved video used.",
+      "The graph inspector now reads Cognee’s local database directly and shows real entity relationships."
+    ]
+  }
+]

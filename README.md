@@ -2,6 +2,8 @@
 
 ## Repository studio · Track 7
 
+**[DemoDirector presents itself](docs/STORY.md)** · Choose **DemoDirector story** for an audience-specific video built from verified Pocket recordings and three reviewed Entire decisions. The optional narrated export uses macOS speech and FFmpeg. Index the reviewed decisions once with `python story_memory.py load` after configuring the provider.
+
 [Live demo transcript](docs/DEMO_TRANSCRIPT.md) · [Decision and evidence](docs/CONTROL.md)
 
 **Playback** shows a saved export. **Record v1** and **Record v2** launch a new browser run. **Inspect live graph** reads the selected workspace from Cognee and visualizes the verified tour and investor review. Green represents tour relationships and amber represents review relationships. Use **Sources used by saved v2** to inspect historical evidence when a later rehearsal has replaced the latest v1. **New demo workspace** creates a clean workspace without deleting previous runs.
